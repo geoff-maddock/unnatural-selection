@@ -101,6 +101,10 @@ Su surf(int id,vec3 p,vec3 n,vec4 zo,float al,float thin,float ao){
  col=mix(col,w.rgb*(.75+.4*nz(p*50.).r),bare);s.r=mix(s.r,.36,bare);s.cc=mix(s.cc,.5,bare*step(float(m),16.));s.m*=m==33?1.:1.-max(max(bare,horn),zo.y);
  col=mix(col,vec3(.36,.05,.07)*(.7+.6*nz(p*30.).r),zo.y);s.r=mix(s.r,.2,zo.y);s.cc=mix(s.cc,1.,zo.y);
  if(zo.z>.01){vec4 h7=pt(id,7);vec3 hc=h7.rgb;hc=mix(hc,vec3(.86,.78,.6),gs(.0,.35,1.-al)*.25*(1.-h7.a));hc*=.7+.5*nz(p*vec3(50.,12.,50.)).r;col=mix(col,hc,horn);s.r=mix(s.r,.34,horn);s.cc=mix(s.cc,.4,horn);vec3 tb=pt(id,8).rgb;vec3 tc=mix(tb*vec3(.67,.52,.34),tb,gs(0.,.5,al))*(.85+.25*nz(p*60.).r);col=mix(col,tc,tooth);s.r=mix(s.r,.22,tooth);s.cc=mix(s.cc,.8,tooth);s.m*=1.-tooth;s.e*=1.-zo.z;}
+ // serums leave their mark on whatever is there
+ vec4 mu=pt(id,9);if(mu.x>.01){float w=mu.x*(.55+.9*fb(p*4.+2.));w=min(w,1.);float g=dot(col,vec3(.3,.55,.15));float cr=nz(p*vec3(26.,8.,26.)).b;col=mix(col,vec3(g)*vec3(.9,.8,.66)*(.6+.75*gs(0.,.22,cr)),w*.85);s.r=mix(s.r,.95,w);s.cc*=1.-w;s.tr*=1.-w;s.e*=1.-w*.7;}
+ if(mu.y>.01&&zo.y<.5){float ru=nz(p*vec3(13.,1.7,13.)+vec3(0.,uT*.12,0.)).r;float w=gs(1.-mu.y-.35,1.-mu.y+.25,.55*fb(p*3.+7.)+.55*ru);w=max(w,mu.y*.5);col=mix(col,col*(.55+1.0*ru)+col*.12,w);s.r=mix(s.r,.07,w);s.cc=mix(s.cc,1.,w);s.tr+=w*.8;s.m*=1.-w*.5;}
+ if(mu.z>.01&&zo.y<.5){float f=fb(p*3.6+11.),k=gs(1.-mu.z-.1,1.-mu.z+.08,f*.8+.22*fb(p*11.));vec4 v=nz(p*9.);vec3 cc=mix(mix(c1*.4,vec3(.02,.16,.27),.8),vec3(.26,.66,.8),v.a*v.a);cc*=.4+.75*gs(0.,.05,v.b);float rim=k*(1.-k)*4.;col=mix(col,cc,k);s.r=mix(s.r,.05,k);s.cc=mix(s.cc,1.,k);s.tr=mix(s.tr,.7,k);s.m*=1.-k;s.e=s.e*(1.-k)+vec3(.35,.85,1.)*rim*.35;}
  // elements creep in from noise
  int el=int(d.x+.5)-1;if(el>=0&&zo.y<.5){float am=d.y,f=fb(p*3.2+float(el)),f2=fb(p*9.);float k=gs(1.-am-.12,1.-am+.12,f*.75+f2*.3);
   if(el==0){vec4 v=nz(p*11.+f2*1.5);float cr=1.-gs(.0,.1+.12*am,v.b);float t=.7+.3*sin(uT*2.2+f*24.);col=mix(col,vec3(.05,.035,.03)*(.5+f2),k*.85);s.e+=mix(vec3(1.,.16,.01),vec3(1.,.72,.2),cr*cr)*cr*k*3.4*t;s.r=mix(s.r,.9,k);s.m*=1.-k;}
@@ -142,6 +146,7 @@ const patch=(mat,{vh='',vb='',vn='',fh='',pre='',col='',nor='',post='',key})=>{m
   .replace('#include <dithering_fragment>','#include <dithering_fragment>\n'+GB)};mat.customProgramCacheKey=()=>key};
 const BUMP=/*glsl*/`{int mm=int(pt(id,0).a+.5);float al=vInfo.w;vec3 q=vP+pt(id,3).z*.37;float k=(1.-max(vZone.x,vZone.z)*.8);vec3 dx=dFdx(q),dy=dFdy(q);float dist=length(dx)+length(dy);float fade=1./(1.+dist*dist*9000.);float h0=H(mm,q,al);vec2 dh=vec2(H(mm,q+dx,al+dFdx(al))-h0,H(mm,q+dy,al+dFdy(al))-h0)*.0042*k*fade;
  int el=int(pt(id,3).x+.5)-1;if(el==0||el==2||el==6||el==8){float f=el==6?6.5:10.;float am=pt(id,3).y;float a0=smoothstep(0.,.12,nz(q*f).b),a1=smoothstep(0.,.12,nz((q+dx)*f).b),a2=smoothstep(0.,.12,nz((q+dy)*f).b);dh+=vec2(a1-a0,a2-a0)*.013*am*am*fade;}
+ float cz=pt(id,9).z;if(cz>.01){float k=smoothstep(1.-cz-.1,1.-cz+.08,fb(q*3.6+11.)*.8+.22*fb(q*11.));float a0=nz(q*9.).a*1.4+smoothstep(0.,.06,nz(q*9.).b),a1=nz((q+dx)*9.).a*1.4+smoothstep(0.,.06,nz((q+dx)*9.).b),a2=nz((q+dy)*9.).a*1.4+smoothstep(0.,.06,nz((q+dy)*9.).b);dh=mix(dh,vec2(a1-a0,a2-a0)*.012*fade,k);}
  if(vZone.y>.3){float r0=nz(q*34.).r;dh+=vec2(nz((q+dx)*34.).r-r0,nz((q+dy)*34.).r-r0)*.012*vZone.y;}
  normal=bumpN(normal,-vViewPosition,dh,faceDirection);}`;
 const base=o=>new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.6,metalness:0,clearcoat:1,...o});
@@ -198,8 +203,8 @@ export function coverGeo(kind){const p=[],n=[],uv=[],ix=[];const blade=(W,NX,NY,
  if(kind==='spike'||kind==='crystal'){const S=kind==='spike'?5:6,R=kind==='spike'?.035:.2,rows=kind==='spike'?[[0,.8],[.35,1],[1,.0]]:[[0,.8],[.68,1],[1,.05]];for(let j=0;j<rows.length;j++)for(let s=0;s<=S;s++){const a=s/S*6.2832;p.push(Math.cos(a)*R*rows[j][1],rows[j][0],Math.sin(a)*R*rows[j][1]);n.push(Math.cos(a),j>1?.6:0,Math.sin(a));uv.push(s/S,rows[j][0])}for(let j=0;j<rows.length-1;j++)for(let s=0;s<S;s++){const a=j*(S+1)+s;ix.push(a,a+S+1,a+1,a+1,a+S+1,a+S+2)}}
  return{p:new Float32Array(p),n:new Float32Array(n),uv:new Float32Array(uv),ix}}
 const lin=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
-export function partTexture(A){const n=A.parts.length,W=Math.max(1,n),d=new Float32Array(W*9*4),set=(i,r,v)=>d.set(v,(r*W+i)*4);
+export function partTexture(A){const n=A.parts.length,W=Math.max(1,n),d=new Float32Array(W*10*4),set=(i,r,v)=>d.set(v,(r*W+i)*4);
  A.insts.forEach((I,i)=>{const p=I.p,S=SKINS[p.skin.id]||SKINS.hide,k=p.skin,c1=lin(k.c1),c2=lin(k.c2),c3=lin(k.c3);set(i,0,[...c1,S.m]);set(i,1,[...c2,PAT[k.pat]||0]);set(i,2,[...c3,(k.ps||1)*Math.pow(I.M.s,.5)]);set(i,3,[p.el?ELS.indexOf(p.el)+1:0,p.ea,(p.seed||0)%13,I.M.s]);
   const sore=['stitched','baseball','stapled','zipped'].includes(p.join)&&I.pi>=0&&S.m!==21&&S.m!==23?1:0;set(i,4,[sore,.5,A.parts[i].fur*(S.m===30?1.2:1),0]);set(i,5,[...lin(p.iris||'#d9a521'),0]);
-  const x=hard(p,I.def.cat);set(i,6,[...x.gum,0]);set(i,7,[...x.claw,p.claw?1:0]);set(i,8,[...x.tooth,0])});
- const t=new THREE.DataTexture(d,W,9,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;return t}
+  const x=hard(p,I.def.cat);set(i,6,[...x.gum,0]);set(i,7,[...x.claw,p.claw?1:0]);set(i,8,[...x.tooth,0]);const u=p.mut||{};set(i,9,[u.wither||0,u.melt||0,u.crystal||0,0])});
+ const t=new THREE.DataTexture(d,W,10,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;return t}

@@ -17,6 +17,7 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 | `parts.js` | The shelf: every part, built from bones, flesh, horn and feathers |
 | `skins.js`, `gl.js` | Skins, patterns, elements, and the shader that paints them |
 | `joins.js` | Fourteen ways to attach things |
+| `serums.js` | Mutations: how far a dose travels through the joins, and what grows because of it |
 | `anim.js`, `fx.js` | Walking, flapping, looking about, flames, drips and sparks |
 | `plates.js`, `gif.js` | Engraving, bestiary page, card, sprite sheet, X-ray, sticker |
 | `text.js` | Field notes, traits, orders |
@@ -35,3 +36,7 @@ Add an entry in `parts.js`, then `npm run shelf` to photograph the shelf again (
 ## Color and varieties
 
 `src/coats.js` holds the named coats (color and pattern, never material), the builds for each kind of part, and the default colors of claws, noses and teeth. `Gn.vary` rolls another of the same part. After adding a coat run `npm run shelf` to photograph it.
+
+## Mutations
+
+`G.serums` holds what has been injected: which serum, where, how much, and whether it spreads, stays in one part or covers everything. `travel` walks the joins from the injection site (`PASS` says how much each join lets through), `dosed` changes the parts it reaches, and `growths` adds the extra heads, eyes and crystals as parts marked `v`, which exist only while the creature is built. Quills and drips are made in `erupt` in `assemble.js`, and the surface changes are in the shader in `gl.js`. `node tests/serums.mjs` builds every serum on every specimen, and `bash tests/look.sh out.jpg 3 'chimera|melt:.6|spread'` photographs any mix.
