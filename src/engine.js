@@ -41,9 +41,11 @@ export class Engine{
  /* ---- pointing ---- */
  rayAt(x,y){const r=this.canvas.getBoundingClientRect();this.v.cam.updateMatrixWorld();this.ray.setFromCamera(new THREE.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),this.v.cam);const o=this.ray.ray.origin,d=this.ray.ray.direction;return[[o.x,o.y,o.z],[d.x,d.y,d.z]]}
  // skip: set of part ids that should be seen through
- pick(x,y,skip){if(!this.F||!this.c.A)return null;const A=this.c.A,[o,d]=this.rayAt(x,y);let list=this.F.all,ban=null;if(skip){ban=new Set();A.insts.forEach((I,i)=>{if(skip.has(I.p.id)||(I.pi>=0&&ban.has(I.pi)))ban.add(i)});list=this.F.all.filter(i=>!ban.has(this.F.m[i*6+2]));if(!list.length)return null}
-  let h=trace(this.F,o,d,30,list);if(!skip)for(const g of A.ghost){// hard pieces are capsules here
-   const u=sub(g.b,g.a),w=sub(o,g.a),a=dot(d,d),b=dot(d,u),c=dot(u,u)||1e-9,e=dot(d,w),f=dot(u,w),D=a*c-b*b;let s=clamp(D>1e-9?(a*f-b*e)/D:0),t=(b*s-e)/a;if(t<0)continue;const p=mad(o,d,t),q=mad(g.a,u,s),r=mix(g.ra,g.rb,s);if(len(sub(p,q))<r&&(!h||t-r<h.t))h={t:t-r,p,part:g.part}}
+ pick(x,y,skip,into){if(!this.F||!this.c.A)return null;const A=this.c.A,[o,d]=this.rayAt(x,y);let list=this.F.all,ban=null;if(skip){ban=new Set();A.insts.forEach((I,i)=>{if(skip.has(I.p.id)||(I.pi>=0&&ban.has(I.pi)))ban.add(i)});list=this.F.all.filter(i=>!ban.has(this.F.m[i*6+2]));if(!list.length)return null}
+  let h=trace(this.F,o,d,30,list);let see=null;if(!skip)for(const g of A.ghost){const inner=A.insts[g.part].def.cat==='organ';if(inner&&!into)continue;// hard pieces are capsules here
+   const u=sub(g.b,g.a),w=sub(o,g.a),a=dot(d,d),b=dot(d,u),c=dot(u,u)||1e-9,e=dot(d,w),f=dot(u,w),D=a*c-b*b;let s=clamp(D>1e-9?(a*f-b*e)/D:0),t=(b*s-e)/a;if(t<0)continue;const p=mad(o,d,t),q=mad(g.a,u,s),r=mix(g.ra,g.rb,s);if(len(sub(p,q))<r){const c={t:t-r,p,part:g.part};if(inner){if(!see||c.t<see.t)see=c}else if(!h||c.t<h.t)h=c}}
+  // through clear flesh you reach what is inside
+  if(see&&(!h||see.t<h.t||A.insts[h.part].clear>.25))h=see;
   if(!h)return null;const I=A.insts[h.part];return{...h,inst:I,id:I.p.id}}
  // turn a surface hit into an attachment
  socket(h){const I=h.inst,l=tip(I.M,h.p),ax=I.ctx.axis,s=axNear(ax,l),n=ax.length-1,x=clamp(s)*n,i=Math.min(Math.max(0,n-1),x|0),o=n>0?lerp(ax[i],ax[i+1],x-i):ax[0]||[0,0,0];let v=sub(l,o),dir=norm(v),mid=false;if(Math.abs(l[0])<.055/I.M.s&&(I.pi<0||I.def.cat!=='limb')&&Math.abs(o[0])<.03){dir=norm([0,dir[1],dir[2]]);mid=true}const g=[0,0,0];grad(this.F,h.p[0],h.p[1],h.p[2],this.F.all,this.F.all.length,.02,g);return{parent:I.p.id,s:+s.toFixed(4),dir:dir.map(v=>+v.toFixed(4)),mid,n:g,p:h.p,scale:I.M.s/I.grow}}

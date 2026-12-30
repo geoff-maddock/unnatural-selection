@@ -1,6 +1,6 @@
 // genome -> bones, prims, hard pieces, all in creature space (floor at y=0, facing +z)
 import {rng,add,sub,mul,mad,dot,cross,len,norm,lerp,clamp,mm,mv,mtv,rotTo,euler,I3,T,tm,tp,td,tip,tid,cols,ry} from './vec.js';
-import {PARTS} from './parts.js';import {SKINS} from './skins.js';import {JOINS} from './joins.js';import {Ctx} from './ctx.js';import {packPrims,sample,grad,ADD} from './field.js';import {dosed,growths} from './serums.js';
+import {PARTS} from './parts.js';import {SKINS} from './skins.js';import {JOINS} from './joins.js';import {Ctx} from './ctx.js';import {packPrims,sample,grad,ADD} from './field.js';import {dosed,growths,clearOf} from './serums.js';import {skeleton} from './organs.js';
 export const DEF={scale:1,len:1,thick:1,bend:0,twist:0,yaw:0,pitch:0,roll:0,mirror:false,el:null,ea:.6,join:'grown',lump:0};
 // where along a part something sits is counted in joints, so it stays put when a neck or tail is stretched
 const axAt=(ax,s)=>{const n=ax.length-1;if(n<=0)return ax[0]||[0,0,0];const d=clamp(s)*n,i=Math.min(n-1,d|0);return lerp(ax[i],ax[i+1],d-i)};
@@ -16,18 +16,21 @@ function build(G,H,rough){
  const A={prims:[],bones:[{p:[0,H,0],par:-1,part:0,tag:'world'}],parts:[],hard:[],ghost:[],chains:[],heads:[],jaws:[],limbs:[],wings:[],spines:[],eyes:[],lids:[],quills:[],beats:[],keys:[],crawl:[],insts:[],seed:G.seed||1};
  const byId=new Map(G.parts.map(p=>[p.id,p])),kids=new Map();for(const p of G.parts){const k=p.parent??-1;if(!kids.has(k))kids.set(k,[]);kids.get(k).push(p)}
  const go=(p,pi,m,depth)=>{if(A.parts.length>(p.v?170:180)||depth>9)return;const d=PARTS[p.type];if(!d)return;const idx=A.parts.length;let M,n=[0,0,1],pb=0;const P=pi<0?null:A.insts[pi];
-  if(P){const dir=norm(p.dir);const{q,g}=skinAt(P,p.s,dir);n=norm(tid(P.M,g));n=norm(lerp(n,dir,d.orient==='out'?.25:.6));
+  if(P&&d.orient==='in'){// an organ sits between the spine and the skin and is fitted to the room there
+   const sf=skinAt(P,p.s,norm(p.dir)),ax=P.ctx.axis,W0=tp(P.M,axAt(ax,p.s)),rm=Math.max(.05,-sample(P.F,W0[0],W0[1],W0[2]))/P.M.s,q=lerp(tip(P.M,W0),tip(P.M,sf.q),clamp(p.depth??d.at[2]));let r=I3();if(P.def.cat!=='head'&&ax.length>1)r=rotTo([0,0,1],norm(sub(axAt(ax,Math.min(1,p.s+.08)),axAt(ax,Math.max(0,p.s-.08)))));if(p.yaw||p.pitch||p.roll)r=mm(r,euler(p.pitch,p.yaw,p.roll));M=tm(P.M,T(r,q,p.scale*rm));let bd=1e9;for(let b=1;b<A.bones.length;b++)if(A.bones[b].part===pi&&!['lid','eye','jaw','finger'].includes(A.bones[b].tag)){const e=len(sub(A.bones[b].p,M.t));if(e<bd){bd=e;pb=b}}if(P.def.cat==='head'){const h=A.heads.find(h=>h.part===pi);if(h)pb=h.head}}
+  else if(P){const dir=norm(p.dir);const{q,g}=skinAt(P,p.s,dir);n=norm(tid(P.M,g));n=norm(lerp(n,dir,d.orient==='out'?.25:.6));
    let r;if(d.orient==='out')r=rotTo([0,1,0],n);else if(d.orient==='tail')r=rotTo([0,0,-1],n);else if(d.orient==='mane')r=rotTo([0,1,0],norm(lerp(n,[0,1,0],.5)));else if(d.orient==='head'){let f=norm([n[0],0,n[2]+.62]);if(Math.hypot(n[0],n[2]+.62)<.25)f=[0,0,1];r=ry(Math.atan2(f[0],f[2]))}else r=I3();
    if(p.yaw||p.pitch||p.roll)r=mm(r,d.orient==='out'?mm(euler(p.pitch,0,p.yaw),euler(0,p.roll,0)):euler(p.pitch,p.yaw,p.roll));
    const sc=p.scale,refl=m?[-1,0,0,0,1,0,0,0,1]:I3();const loc=T(mm(refl,r),mv(refl,tip(P.M,q)),sc);M=tm(P.M,loc);n=mtv(r,n);
    // hold on to the nearest bone of the parent
    let bd=1e9;const w=M.t;for(let b=1;b<A.bones.length;b++)if(A.bones[b].part===pi&&!['lid','eye','jaw','finger'].includes(A.bones[b].tag)){const e=len(sub(A.bones[b].p,w));if(e<bd){bd=e;pb=b}}if(d.cat==='horn'||d.cat==='eye'||d.cat==='ear'){const h=A.heads.find(h=>h.part===pi);if(h)pb=h.head}}
   else M=T(euler(p.pitch,p.yaw,p.roll),[0,H,0],p.scale);
-  const inst={p,def:d,pi,m,M,pb,grow:p.grow||1,prims:null,ctx:null,idx};A.insts.push(inst);
+  const clear=clearOf(p);if(d.orient==='in'&&P&&!(P.clear>.02)&&(p.depth??d.at[2])<.55)return;const inst={clear,p,def:d,pi,m,M,pb,grow:p.grow||1,prims:null,ctx:null,idx};A.insts.push(inst);
   const S=SKINS[p.skin.id]||SKINS.hide,J=JOINS[p.join]||JOINS.grown,s=M.s,js=clamp(s*(d.cat==='body'||d.cat==='limb'||d.cat==='head'?1:.72),.3,1.7);
-  A.parts.push({id:p.id,type:p.type,parent:pi,jk:J.k*s*KJ(d),soft:(J.soft||0)*s*Math.max(.35,KJ(d)),jg:(J.g||0)*Math.min(1,js),jw:(J.w||.02)*Math.max(.6,js),join:pi<0?null:p.join,js,lump:((S.lump||0)+(p.lump||0)*.035),lf:(S.lf||7)*(p.lump>.1?.9:1),fur:(S.fur||0)*(p.fur??1)*Math.pow(s,.5),cover:d.cat==='eye'||(p.mut&&(p.mut.crystal>.55||p.mut.melt>.7))?null:S.cover,cs:clamp(Math.pow(s,.6)*(p.skin.ps?Math.pow(p.skin.ps,.0):1),.5,1.6)});
+  A.parts.push({id:p.id,type:p.type,parent:pi,jk:J.k*s*KJ(d),soft:(J.soft||0)*s*Math.max(.35,KJ(d)),jg:(J.g||0)*Math.min(1,js),jw:(J.w||.02)*Math.max(.6,js),join:pi<0?null:p.join,js,lump:((S.lump||0)+(p.lump||0)*.035),lf:(S.lf||7)*(p.lump>.1?.9:1),fur:(S.fur||0)*(p.fur??1)*Math.pow(s,.5),cover:d.cat==='eye'||clear>.35||(p.mut&&(p.mut.crystal>.55||p.mut.melt>.7))?null:S.cover,cs:clamp(Math.pow(s,.6)*(p.skin.ps?Math.pow(p.skin.ps,.0):1),.5,1.6)});
   const a0=A.prims.length,g0=A.ghost.length,c=new Ctx(A,idx,inst,M,n);inst.ctx=c;d.build(c);inst.prims=A.prims.slice(a0);if(!c.axis.length)c.ax([0,0,0]);
   let r=0;const o=axAt(c.axis,.5),w=tp(M,o);for(const q of inst.prims){r=Math.max(r,len(sub(q.a,w))+(q.type?Math.max(...q.r):Math.max(q.ra,q.rb)),q.b?len(sub(q.b,w))+q.rb:0)}inst.reach=r+.05;inst.g0=g0;inst.g1=A.ghost.length;if(!rough&&p.mut&&(p.mut.spines||p.mut.melt)){erupt(A,inst,H);inst.prims=inst.prims.concat(A.prims.slice(a0+inst.prims.length))}
+  if(!rough&&clear>.25&&!p.v&&!p.nb&&inst.prims.length){skinAt(inst,.5,[0,1,0]);skeleton(A,inst,skinAt)}
   if(!rough&&p.mut&&!p.v){const L=growths(p,G,(pi<0?34:p.mirror?9:14),88-A.extra);A.extra+=L.length;for(const k of L)late.push([k,idx,depth+1])}
   for(const k of(!p.v&&kids.get(p.id))||[]){go(k,idx,0,depth+1);if(k.mirror)go(k,idx,1,depth+1)}for(const k of p.kin||[]){go(k,idx,0,depth+1);if(k.mirror)go(k,idx,1,depth+1)}};const late=[];A.extra=0;
  for(const p of kids.get(-1)||[])go(p,-1,0,0);if(!rough)for(let i=0;i<late.length;i++){const[k,idx,dp]=late[i];go(k,idx,0,dp)}

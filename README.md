@@ -17,6 +17,7 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 | `parts.js` | The shelf: every part, built from bones, flesh, horn and feathers |
 | `skins.js`, `gl.js` | Skins, patterns, elements, and the shader that paints them |
 | `joins.js` | Fourteen ways to attach things |
+| `organs.js` | Hearts, lungs, a goldfish and the rest, and the bones inside clear flesh |
 | `serums.js` | Mutations: how far a dose travels through the joins, and what grows because of it |
 | `anim.js`, `fx.js` | Walking, flapping, looking about, flames, drips and sparks |
 | `plates.js`, `gif.js` | Engraving, bestiary page, card, sprite sheet, X-ray, sticker |
@@ -42,6 +43,10 @@ Add an entry in `parts.js`, then `npm run shelf` to photograph the shelf again (
 ## Color and varieties
 
 `src/coats.js` holds the named coats (color and pattern, never material), the builds for each kind of part, and the default colors of claws, noses and teeth. `Gn.vary` rolls another of the same part. After adding a coat run `npm run shelf` to photograph it.
+
+## Clear flesh and organs
+
+A part is see-through when it wears the `clear` skin or has the Glass serum in it; `clearOf` in `serums.js` says how much. The shader leaves clear flesh out of the solid pass and draws it afterward over whatever is inside, using the same surface. `skeleton` in `organs.js` puts bones in clear bodies, heads, limbs and tails. Organs are ordinary parts in the category `organ` with `orient:'in'`: they sit between the spine and the skin at `depth` (0 is the middle, 1 the skin) and are scaled to the room there. They are not built while the flesh around them is opaque. `stock` in `genome.js` adds the usual set the first time a body or head turns clear and marks it `st`, so organs you take out stay out. `node tests/insides.cjs [desktop|phone] [1|2]` tries all of it with real clicks.
 
 ## Mutations
 

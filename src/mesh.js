@@ -70,7 +70,7 @@ export function buildMesh(A,h,opt={}){const sh=opt.share||{i:0,n:1};
  if(cache){cache.m=fresh;cache.h=h}
  const near=(a,b,r)=>{const o=[];for(let i=0;i<N;i++){const c=i*3,q=rad[i]+r+F.f[i*24+3]+kk[i];if(cen[c]>a[0]-q&&cen[c]<b[0]+q&&cen[c+1]>a[1]-q&&cen[c+1]<b[1]+q&&cen[c+2]>a[2]-q&&cen[c+2]<b[2]+q)o.push(i)}return Int32Array.from(o)};
  // how much light reaches the horns, claws and crystals
- let nh=0;for(const g of A.hard)nh+=g.p.length;const hao=new Float32Array(nh);if(!draft){let o=0;A.hard.forEach((g,gi)=>{const o0=o;o+=g.p.length;if(gi%sh.n!==sh.i)return;if(g.ao===false){hao.fill(1,o0,o);return}const a=[INF,INF,INF],b=[-INF,-INF,-INF];for(const p of g.p)for(let j=0;j<3;j++){if(p[j]<a[j])a[j]=p[j];if(p[j]>b[j])b[j]=p[j]}const nr=near(a,b,.22);
+ let nh=0;for(const g of A.hard)nh+=g.p.length;const hao=new Float32Array(nh);if(!draft){let o=0;A.hard.forEach((g,gi)=>{const o0=o;o+=g.p.length;if(gi%sh.n!==sh.i)return;if(g.ao===false){g.av?hao.set(g.av,o0):hao.fill(1,o0,o);return}const a=[INF,INF,INF],b=[-INF,-INF,-INF];for(const p of g.p)for(let j=0;j<3;j++){if(p[j]<a[j])a[j]=p[j];if(p[j]>b[j])b[j]=p[j]}const nr=near(a,b,.22);
   for(let i=0;i<g.p.length;i++){const p=g.p[i],n=g.n[i];let s=0;for(const e of[.03,.1]){const d=nr.length?sample(F,p[0]+n[0]*e,p[1]+n[1]*e,p[2]+n[2]*e,nr,nr.length):INF;s+=clamp((e-d)/e)*.5}hao[o0+i]=clamp(1-s*.75,.15,1)}})}else hao.fill(1);
  if(sh.n>1&&!opt.gather)return pack(mine,hao);
  const finish=others=>{for(const P of others){for(const b of unpack(P))mine.push(b);let o=0;if(!draft)A.hard.forEach((g,gi)=>{if(gi%sh.n===P.i)hao.set(P.hao.subarray(o,o+g.p.length),o);o+=g.p.length})}

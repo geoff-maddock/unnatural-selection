@@ -37,6 +37,7 @@ export const SKINS={
  shadow:{name:'Shadow',g:'Unnatural',m:30,fur:.09,c:['#0a0810','#3a1a5a','#6a3aa0']},
  cloud:{name:'Thundercloud',g:'Unnatural',m:31,lump:.03,lf:6,c:['#b8bcc8','#4a4e62','#f4f2ee']},
  stars:{name:'Night sky',g:'Unnatural',m:32,c:['#0a0c2a','#5a2a8a','#e8f0ff']},
+ clear:{name:'Clear flesh',g:'Unnatural',m:35,c:['#bfe0dc','#6fa8b0','#eafaf6']},
  // used by certain parts, not offered on the shelf
  veined:{name:'Veined membrane',m:33,c:['#bfe0d8','#1f3a3a','#8fd0c0'],hidden:1},
  dust:{name:'Wing dust',m:34,c:['#b0713f','#3b1f18','#f0d9a8'],hidden:1},
