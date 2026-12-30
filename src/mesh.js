@@ -4,7 +4,7 @@ import {rng,norm,cross,dot,sub,add,mul,mad,len,mix,clamp,smooth} from './vec.js'
 import {buildFittings} from './joins.js';
 const INF=1e9;
 class Buf{constructor(n,k,T=Float32Array){this.a=new T(n*k);this.k=k;this.n=0;this.T=T}
- push(...v){if((this.n+1)*this.k>this.a.length){const b=new this.T(this.a.length*2+this.k);b.set(this.a);this.a=b}this.a.set(v,this.n*this.k);return this.n++}
+ push(a,b,c,d){const k=this.k;let o=this.n*k;if(o+k>this.a.length){const x=new this.T(this.a.length*2+k);x.set(this.a);this.a=x}const t=this.a;t[o]=a;t[++o]=b;if(k>2)t[++o]=c;if(k>3)t[++o]=d;return this.n++}
  done(){return this.a.slice(0,this.n*this.k)}}
 export {Buf};
 export class Skin{ // vertex sink shared by the grown surface and the hard pieces
@@ -13,7 +13,18 @@ export class Skin{ // vertex sink shared by the grown surface and the hard piece
  vert(p,n,fl,a,b,info,zone,si,sw){this.nor.push(n[0],n[1],n[2]);this.flow.push(fl[0],fl[1],fl[2]);this.who.push(a,b);this.info.push(...info);this.zone.push(...zone);this.si.push(...si);this.sw.push(...sw);return this.pos.push(p[0],p[1],p[2])}
  out(){return{pos:this.pos.done(),nor:this.nor.done(),flow:this.flow.done(),who:this.who.done(),info:this.info.done(),zone:this.zone.done(),si:this.si.done(),sw:this.sw.done(),idx:Uint32Array.from(this.idx)}}}
 export function weights4(acc){const e=[...acc.entries()].sort((a,b)=>b[1]-a[1]).slice(0,4);let s=0;for(const x of e)s+=x[1];const i=[0,0,0,0],w=[0,0,0,0];e.forEach((x,j)=>{i[j]=x[0];w[j]=x[1]/(s||1)});if(!e.length)w[0]=1;return[i,w]}
-export function buildMesh(A,h,opt={}){
+// Several workers can share one creature. Each measures its own scattering of blocks and sends them on as plain arrays; the first one puts them together in a fixed order, so the skin is the same however many there are.
+const VF=20,VI=6;
+function pack(mine,hao){let nv=0,nl=0,nd=0;for(const b of mine){nv+=b.r.q.length;nl+=b.L.length+(b.W===b.L?0:b.W.length);for(const q of b.r.q)for(const _ in q.ds)nd++}
+ const n=mine.length,at=new Int32Array(n*6),v=new Float32Array(n*125),id=new Int32Array(n*64),li=new Int32Array(nl),f=new Float32Array(nv*VF),u=new Int32Array(nv*VI),dk=new Int16Array(nd),dv=new Float32Array(nd);let i=0,l=0,d=0;
+ mine.forEach((b,j)=>{at.set([b.bx,b.by,b.bz,b.r.q.length,b.L.length,b.W===b.L?-1:b.W.length],j*6);v.set(b.r.v,j*125);id.set(b.r.id,j*64);li.set(b.L,l);l+=b.L.length;if(b.W!==b.L){li.set(b.W,l);l+=b.W.length}
+  for(const q of b.r.q){const o=i*VF,c=i*VI;f.set(q.p,o);f.set(q.n,o+3);f[o+6]=q.ao;f[o+7]=q.thin;f[o+8]=q.al;f.set(q.fl,o+9);f.set(q.z,o+12);f.set(q.sw,o+15);u.set(q.si,c);u[c+4]=q.o;let k=0;for(const s in q.ds){dk[d]=+s;dv[d++]=q.ds[s];k++}u[c+5]=k;i++}});
+ return{at,v,id,li,f,u,dk,dv,hao}}
+function unpack(P){const o=[],n=P.at.length/6,T=(a,i,k)=>{const r=new Array(k);for(let j=0;j<k;j++)r[j]=a[i+j];return r};let i=0,l=0,d=0;for(let j=0;j<n;j++){const[bx,by,bz,c,nl,nw]=P.at.subarray(j*6,j*6+6),L=P.li.subarray(l,l+nl);l+=nl;let W=L;if(nw>=0){W=P.li.subarray(l,l+nw);l+=nw}const q=[];
+  for(let k=0;k<c;k++,i++){const a=i*VF,b=i*VI,ds={};for(let e=P.u[b+5];e>0;e--,d++)ds[P.dk[d]]=P.dv[d];q.push({p:T(P.f,a,3),n:T(P.f,a+3,3),ao:P.f[a+6],thin:P.f[a+7],al:P.f[a+8],fl:T(P.f,a+9,3),z:T(P.f,a+12,3),sw:T(P.f,a+15,4),si:T(P.u,b,4),o:P.u[b+4],ds})}
+  o.push({bx,by,bz,L,W,r:{q,v:P.v.subarray(j*125,j*125+125),id:P.id.subarray(j*64,j*64+64)}})}return o}
+// opt.share {i,n}: measure only that share. With opt.gather it returns a promise and waits for the others; otherwise it returns the share alone.
+export function buildMesh(A,h,opt={}){const sh=opt.share||{i:0,n:1};
  const draft=opt.draft,t0=Date.now(),HY=A.H||0,cache=opt.cache;A={...A,prims:A.prims.map(p=>({...p,a:[p.a[0],p.a[1]-HY,p.a[2]],b:p.b&&[p.b[0],p.b[1]-HY,p.b[2]],ra:p.type?0:Math.max(p.ra,h*.82),rb:p.type?0:Math.max(p.rb,h*.74)})),hard:A.hard.map(g=>({...g}))};for(const g of A.hard)g.p=g.p.map(p=>[p[0],p[1]-HY,p[2]]);
  const F=packPrims(A.prims,A.parts),{n:N,f,m}=F,lo=[INF,INF,INF],hi=[-INF,-INF,-INF],rad=new Float32Array(N),cen=new Float32Array(N*3);
  for(let i=0;i<N;i++){const o=i*24;let c,r;if(m[i*6]===0){c=[f[o]+f[o+4]*.5,f[o+1]+f[o+5]*.5,f[o+2]+f[o+6]*.5];r=Math.hypot(f[o+4],f[o+5],f[o+6])*.5+Math.max(f[o+8],f[o+8]+f[o+9])}else{c=[f[o],f[o+1],f[o+2]];r=1/Math.min(f[o+13],f[o+14],f[o+15])}
@@ -40,9 +51,10 @@ export function buildMesh(A,h,opt={}){
  const old=cache&&cache.h===h?cache.m:new Map(),fresh=new Map();
  const blocks=new Map(),lst=new Int32Array(N),sup=new Int32Array(N),di=new Float32Array(N),n1=B+1,n2=n1*n1,C=5,RS=S*C*.87;
  const off=[0,1,n1,n1+1,n2,n2+1,n2+n1,n2+n1+1],E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]],g=[0,0,0];let hit=0;
+ const a0=Math.round(O[0]/S),a1=Math.round(O[1]/S),a2=Math.round(O[2]/S);let mine=[];
  for(let sz=0;sz<nz;sz+=C)for(let sy=0;sy<ny;sy+=C)for(let sx=0;sx<nx;sx+=C){const X=O[0]+(sx+C/2)*S,Y=O[1]+(sy+C/2)*S,Z=O[2]+(sz+C/2)*S;let ns=0;
   for(let i=0;i<N;i++){const o=i*3,dx=X-cen[o],dy=Y-cen[o+1],dz=Z-cen[o+2],q=rad[i]+RS+R*2+kmax+.2;if(dx*dx+dy*dy+dz*dz<q*q)sup[ns++]=i}if(!ns)continue;
-  for(let bz=sz;bz<Math.min(nz,sz+C);bz++)for(let by=sy;by<Math.min(ny,sy+C);by++)for(let bx=sx;bx<Math.min(nx,sx+C);bx++){const x=O[0]+(bx+.5)*S,y=O[1]+(by+.5)*S,z=O[2]+(bz+.5)*S;let dm=INF,_=0;
+  for(let bz=sz;bz<Math.min(nz,sz+C);bz++)for(let by=sy;by<Math.min(ny,sy+C);by++)for(let bx=sx;bx<Math.min(nx,sx+C);bx++){if(sh.n>1&&(((bx+a0>>1)*7+(by+a1>>1)*13+(bz+a2>>1)*5)%sh.n+sh.n)%sh.n!==sh.i)continue;const x=O[0]+(bx+.5)*S,y=O[1]+(by+.5)*S,z=O[2]+(bz+.5)*S;let dm=INF,_=0;
   for(let u=0;u<ns;u++){const i=sup[u],o=i*3,dx=x-cen[o],dy=y-cen[o+1],dz=z-cen[o+2],q=rad[i]+R*2+kmax;if(dx*dx+dy*dy+dz*dz>q*q){di[i]=INF;continue}const d=prim(F,i,x,y,z);di[i]=d;if(m[i*6+1]===ADD&&d<dm)dm=d}
   if(dm>R*2.2+kmax*.3)continue;let c=0;const lim=Math.max(dm,-R*.5)+2*R;for(let u=0;u<ns;u++){const i=sup[u];if(di[i]<INF&&(m[i*6+1]===ADD?di[i]*(m[i*6]===1?.55:1)<lim+kk[i]:di[i]<R*1.5+kk[i]))lst[c++]=i}if(!c)continue;
   const L=lst.slice(0,c);let W=L;if(!draft){let w=0;for(let u=0;u<ns;u++)if(di[sup[u]]<R+.2)lst[w++]=sup[u];W=lst.slice(0,w)}
@@ -54,8 +66,16 @@ export function buildMesh(A,h,opt={}){
      let p=[O[0]+(bx*B+i+x/c)*h,O[1]+(by*B+j+y/c)*h,O[2]+(bz*B+k+z/c)*h];
      for(let it=0;it<(draft?1:2);it++){const s=grad(F,p[0],p[1],p[2],L,L.length,h*.3,g),d=sample(F,p[0],p[1],p[2],L,L.length),q=clamp(d/Math.max(.4,s),-h*.6,h*.6);p=[p[0]-g[0]*q,p[1]-g[1]*q,p[2]-g[2]*q]}
      r.id[i+j*B+k*B*B]=r.q.length;r.q.push(attr(p,L,W))}}}}else hit++;
-  if(cache)fresh.set(bk,r);if(!r)continue;const base=pts.length;for(const q of r.q){q.L=L;q.W=W;pts.push(q)}blocks.set(bx+nx*(by+ny*bz),{v:r.v,id:r.id,base,bx,by,bz})}}
+  if(cache)fresh.set(bk,r);if(!r)continue;mine.push({bx,by,bz,r,L,W})}}
  if(cache){cache.m=fresh;cache.h=h}
+ const near=(a,b,r)=>{const o=[];for(let i=0;i<N;i++){const c=i*3,q=rad[i]+r+F.f[i*24+3]+kk[i];if(cen[c]>a[0]-q&&cen[c]<b[0]+q&&cen[c+1]>a[1]-q&&cen[c+1]<b[1]+q&&cen[c+2]>a[2]-q&&cen[c+2]<b[2]+q)o.push(i)}return Int32Array.from(o)};
+ // how much light reaches the horns, claws and crystals
+ let nh=0;for(const g of A.hard)nh+=g.p.length;const hao=new Float32Array(nh);if(!draft){let o=0;A.hard.forEach((g,gi)=>{const o0=o;o+=g.p.length;if(gi%sh.n!==sh.i)return;if(g.ao===false){hao.fill(1,o0,o);return}const a=[INF,INF,INF],b=[-INF,-INF,-INF];for(const p of g.p)for(let j=0;j<3;j++){if(p[j]<a[j])a[j]=p[j];if(p[j]>b[j])b[j]=p[j]}const nr=near(a,b,.22);
+  for(let i=0;i<g.p.length;i++){const p=g.p[i],n=g.n[i];let s=0;for(const e of[.03,.1]){const d=nr.length?sample(F,p[0]+n[0]*e,p[1]+n[1]*e,p[2]+n[2]*e,nr,nr.length):INF;s+=clamp((e-d)/e)*.5}hao[o0+i]=clamp(1-s*.75,.15,1)}})}else hao.fill(1);
+ if(sh.n>1&&!opt.gather)return pack(mine,hao);
+ const finish=others=>{for(const P of others){for(const b of unpack(P))mine.push(b);let o=0;if(!draft)A.hard.forEach((g,gi)=>{if(gi%sh.n===P.i)hao.set(P.hao.subarray(o,o+g.p.length),o);o+=g.p.length})}
+ if(others.length){const k=b=>(((Math.floor(b.bz/C)*1e3+Math.floor(b.by/C))*1e3+Math.floor(b.bx/C))*C+b.bz%C)*C*C+(b.by%C)*C+b.bx%C;for(const b of mine)b.k=k(b);mine.sort((a,b)=>a.k-b.k)}
+ for(const{bx,by,bz,r,L,W}of mine){const base=pts.length;for(const q of r.q){q.L=L;q.W=W;pts.push(q)}blocks.set(bx+nx*(by+ny*bz),{v:r.v,id:r.id,base,bx,by,bz})}
  const cell=(x,y,z)=>{const bx=Math.floor(x/B),by=Math.floor(y/B),bz=Math.floor(z/B);if(bx<0||by<0||bz<0)return-1;const b=blocks.get(bx+nx*(by+ny*bz));if(!b)return-1;const v=b.id[(x-bx*B)+(y-by*B)*B+(z-bz*B)*B*B];return v<0?-1:v+b.base};
  const tris=[];const quad=(a,b,c,d,fl)=>{if(a<0||b<0||c<0||d<0)return;const e1=pts[a].p,e2=pts[c].p,e3=pts[b].p,e4=pts[d].p,s=(e1[0]-e2[0])**2+(e1[1]-e2[1])**2+(e1[2]-e2[2])**2<(e3[0]-e4[0])**2+(e3[1]-e4[1])**2+(e3[2]-e4[2])**2;
   const q=fl?[a,b,c,d]:[d,c,b,a];if(s)tris.push(q[0],q[1],q[2],q[0],q[2],q[3]);else tris.push(q[1],q[2],q[3],q[1],q[3],q[0])};
@@ -93,7 +113,7 @@ export function buildMesh(A,h,opt={}){
  const co={};for(const c of cov){(co[c.kind]||(co[c.kind]=[])).push(c)}
  const cover={};for(const kd in co){const a=co[kd],n=a.length,o={n,at:new Float32Array(n*4),nor:new Float32Array(n*4),flow:new Float32Array(n*4),si:new Uint16Array(n*4),sw:new Float32Array(n*4)};a.forEach((c,i)=>{const q=c.q;o.at.set([...q.p,c.sp],i*4);o.nor.set([...q.n,c.part],i*4);o.flow.set([...q.fl,q.ao],i*4);o.si.set(q.si,i*4);o.sw.set(q.sw,i*4)});cover[kd]=o}
  // hard pieces go straight into the same buffers
- const body=sk.idx.length;for(const g of A.hard){const base=sk.pos.n;for(let i=0;i<g.p.length;i++){let ao=1;if(!draft&&g.ao!==false){const p=g.p[i],n=g.n[i];let s=0;for(const e of[.03,.1]){const d=sample(F,p[0]+n[0]*e,p[1]+n[1]*e,p[2]+n[2]*e);s+=clamp((e-d)/e)*.5}ao=clamp(1-s*.75,.15,1)}
+ let ho=0;const body=sk.idx.length;for(const g of A.hard){const base=sk.pos.n;for(let i=0;i<g.p.length;i++){const ao=hao[ho++];
    sk.vert(g.p[i],g.n[i],g.fl?g.fl[i]:[0,-1,0],g.part,g.part,[0,ao,g.thin||0,g.al?g.al[i]:0],[g.zone===1||g.zone===4?1:0,g.zone===2?1:0,g.zone===3||g.zone===4?1:0,g.sheet?-.02-.96*g.ch[i]:0],g.si[i],g.sw[i])}for(const t of g.idx)sk.idx.push(base+t)}
  const fit=buildFittings(A,F,keep,h,draft);
  const out=sk.out();const up=(a,k)=>{for(let i=1;i<a.length;i+=k)a[i]+=HY};up(out.pos,3);for(const k in cover)up(cover[k].at,4);up(fit.mesh.pos,3);const Y=q=>[q[0],q[1]+HY,q[2]];fit.pts.forEach(q=>{q.p=Y(q.p)});
@@ -102,5 +122,6 @@ export function buildMesh(A,h,opt={}){
  // surface points per part for embers, drips and smoke
  const by={};for(let i=0;i<NP;i+=7){const q=pts[i];(by[q.o]||(by[q.o]=[])).push(q)}
  const emit2={};for(const k in by){const l=by[k];emit2[k]=[];for(let i=0;i<48;i++){const q=l[(r0()*l.length)|0];emit2[k].push({p:Y(q.p),n:q.n,si:q.si,sw:q.sw})}}
- return{skin:out,fur:Uint32Array.from(fur),cover,fit:fit.mesh,seamPts:fit.pts,emit:emit2,ms:Date.now()-t0,verts:NP,hit,bounds:tight(out.pos,A.quills)}}
+ return{skin:out,fur:Uint32Array.from(fur),cover,fit:fit.mesh,seamPts:fit.pts,emit:emit2,ms:Date.now()-t0,verts:NP,hit,bounds:tight(out.pos,A.quills)}};
+ return opt.gather?opt.gather().then(finish):finish([])}
 function tight(p,Q=[]){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9],f=(j,v)=>{if(v<lo[j])lo[j]=v;if(v>hi[j])hi[j]=v};for(let i=0;i<p.length;i+=3){f(0,p[i]);f(1,p[i+1]);f(2,p[i+2])}for(const q of Q)for(let j=0;j<3;j++)f(j,q.p[j]+q.d[j]*q.L);return{lo,hi}}
