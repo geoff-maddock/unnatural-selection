@@ -15,13 +15,13 @@ export class Engine{
  /* ---- keeping up with edits ---- */
  set(G,o={}){this.G=G;this.ver++;this.quick=!o.full;clearTimeout(this.tm);if(o.frame)this.reframe=o.frame;if(o.pop)this.popId=o.pop;this.pump();return this}
  pump(){if(this.busy)return;const ver=this.ver;if(this.shown===ver&&this.fine)return;
-  const draft=!(this.shown===ver||!this.quick),h=draft?this.dh:this.fh;const G=JSON.parse(JSON.stringify(this.G));
+  const draft=!(this.shown===ver||!this.quick),h=draft?this.dh:this.shown===ver&&this.dms?clamp(this.dhu*Math.pow(this.dms/5000,.667),this.fh,.028):this.fh;const G=JSON.parse(JSON.stringify(this.G));
   if(!draft&&this.shown===ver&&this.hold){return}
-  this.busy=true;const t0=performance.now();this.main.run({G,h,draft}).then(B=>{this.busy=false;const ms=performance.now()-t0;if(draft)this.dh=clamp(Math.round(this.dh*(ms>260?1.12:ms<130?.93:1)*500)/500,.03,.052);
+  this.busy=true;const t0=performance.now();this.main.run({G,h,draft}).then(B=>{this.busy=false;const ms=performance.now()-t0;if(draft){this.dms=ms;this.dhu=h}if(draft)this.dh=clamp(Math.round(this.dh*(ms>700?1.3:ms>260?1.12:ms<130?.93:1)*500)/500,.03,.072);
    if(ver===this.ver||draft){this.put(assemble(G),B,ver);this.fine=!draft&&ver===this.ver}clearTimeout(this.tm);if(this.ver!==ver)this.pump();else if(draft)this.tm=setTimeout(()=>this.pump(),this.hold?420:90);this.on.built&&this.on.built(!draft)},e=>{this.busy=false;console.error(e);this.on.fail&&this.on.fail(e)})}
  release(){this.hold=false;if(!this.busy)this.pump()}
  put(A,B,ver){this.c.set(A,B);this.life.set(A);this.F=packPrims(A.prims,A.parts);this.pairs=pairsOf(A.G);this.shown=ver;this.marks();
-  if(this.popId){const id=this.popId;this.popId=null;const s=new Set();A.insts.forEach((I,i)=>{if(I.p.id===id||(I.pi>=0&&s.has(I.pi)))s.add(i)});this.pop={s,t:0,root:A.insts.map((I,i)=>I.p.id===id?i:-1)}}
+  if(this.popId){const id=this.popId;this.popId=null;const s=new Set();A.insts.forEach((I,i)=>{if(I.p.id===id||(I.pi>=0&&s.has(I.pi)))s.add(i)});this.pop={s,t:0,root:A.insts.map((I,i)=>I.p.id===id&&!I.p.v?i:-1)}}
   const g=A.insts.find(I=>EL[I.p.el]||EL[I.p.skin.id]);this.glowAt=g||null;if(g)this.v.glow.color.set(EL[g.p.el]||EL[g.p.skin.id]);
   if(this.reframe){this.frame(B.bounds,this.reframe==='now');this.reframe=null}}
  // colour, pattern and element edits need no new surface
@@ -41,10 +41,10 @@ export class Engine{
    const u=sub(g.b,g.a),w=sub(o,g.a),a=dot(d,d),b=dot(d,u),c=dot(u,u)||1e-9,e=dot(d,w),f=dot(u,w),D=a*c-b*b;let s=clamp(D>1e-9?(a*f-b*e)/D:0),t=(b*s-e)/a;if(t<0)continue;const p=mad(o,d,t),q=mad(g.a,u,s),r=mix(g.ra,g.rb,s);if(len(sub(p,q))<r&&(!h||t-r<h.t))h={t:t-r,p,part:g.part}}
   if(!h)return null;const I=A.insts[h.part];return{...h,inst:I,id:I.p.id}}
  // turn a surface hit into an attachment
- socket(h){const I=h.inst,l=tip(I.M,h.p),ax=I.ctx.axis,s=axNear(ax,l),n=ax.length-1,x=clamp(s)*n,i=Math.min(Math.max(0,n-1),x|0),o=n>0?lerp(ax[i],ax[i+1],x-i):ax[0]||[0,0,0];let v=sub(l,o),dir=norm(v),mid=false;if(Math.abs(l[0])<.055/I.M.s&&(I.pi<0||I.def.cat!=='limb')&&Math.abs(o[0])<.03){dir=norm([0,dir[1],dir[2]]);mid=true}const g=[0,0,0];grad(this.F,h.p[0],h.p[1],h.p[2],this.F.all,this.F.all.length,.02,g);return{parent:I.p.id,s:+s.toFixed(4),dir:dir.map(v=>+v.toFixed(4)),mid,n:g,p:h.p,scale:I.M.s}}
+ socket(h){const I=h.inst,l=tip(I.M,h.p),ax=I.ctx.axis,s=axNear(ax,l),n=ax.length-1,x=clamp(s)*n,i=Math.min(Math.max(0,n-1),x|0),o=n>0?lerp(ax[i],ax[i+1],x-i):ax[0]||[0,0,0];let v=sub(l,o),dir=norm(v),mid=false;if(Math.abs(l[0])<.055/I.M.s&&(I.pi<0||I.def.cat!=='limb')&&Math.abs(o[0])<.03){dir=norm([0,dir[1],dir[2]]);mid=true}const g=[0,0,0];grad(this.F,h.p[0],h.p[1],h.p[2],this.F.all,this.F.all.length,.02,g);return{parent:I.p.id,s:+s.toFixed(4),dir:dir.map(v=>+v.toFixed(4)),mid,n:g,p:h.p,scale:I.M.s/I.grow}}
  floor(x,y){const[o,d]=this.rayAt(x,y);if(d[1]>-.02)return null;const t=-o[1]/d[1];return mad(o,d,t)}
  project(p){const v=new THREE.Vector3(...p).project(this.v.cam),r=this.canvas.getBoundingClientRect();return[r.left+(v.x*.5+.5)*r.width,r.top+(.5-v.y*.5)*r.height,v.z]}
- where(id){const A=this.c.A;if(!A||!this.life.P)return null;const L=A.insts.map((I,i)=>[I,i]).filter(([I])=>I.p.id===id);if(!L.length)return null;let best=null;for(const[I]of L){const ax=I.ctx.axis,l=ax[Math.min(ax.length-1,Math.ceil((ax.length-1)/2))]||[0,0,0],w=I.ctx.w(l),b=I.pb,p=add(mv(this.life.R[b],sub(w,A.bones[b].p)),this.life.P[b]),q=this.project(p);if(!best||q[2]<best[2])best=q}return best}
+ where(id){const A=this.c.A;if(!A||!this.life.P)return null;const L=A.insts.map((I,i)=>[I,i]).filter(([I])=>I.p.id===id&&!I.p.v);if(!L.length)return null;let best=null;for(const[I]of L){const ax=I.ctx.axis,l=ax[Math.min(ax.length-1,Math.ceil((ax.length-1)/2))]||[0,0,0],w=I.ctx.w(l),b=I.pb,p=add(mv(this.life.R[b],sub(w,A.bones[b].p)),this.life.P[b]),q=this.project(p);if(!best||q[2]<best[2])best=q}return best}
  /* ---- the frame ---- */
  wake(on){this.alive=on;this.life.wake(on);this.flash=1;this.marks();if(on){this.fx.burst('spark',[0,(this.c.A?.H||1)*1.1,0],16,.14,1.6);this.nextGoal=1.6}else{this.life.goal=null}}
  tick(dt,cur){this.t+=dt;const v=this.v,L=this.life;U.uT.value=this.t;if(!this.c.A){v.render(this.t);return}

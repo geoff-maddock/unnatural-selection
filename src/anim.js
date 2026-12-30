@@ -51,7 +51,7 @@ export class Life{
    // anything riding on a leg
    for(const b of[b0,b1,b2,b3])this.carry(b,l.b)}
  }
- carry(i,skip){for(const k of this.kid[i]){if(skip.includes(k))continue;if(this.lmap.has(k))continue;const b=this.A.bones[k],p=b.par;this.P[k]=add(this.P[p],mv(this.R[p],sub(b.p,this.A.bones[p].p)));if(!this.ch.has(k))this.R[k]=this.R[p];else this.R[k]=this.R[p];this.carry(k,skip)}}
+ carry(i,skip){for(const k of this.kid[i]){if(skip.includes(k))continue;if(this.lmap.has(k)){if(this.lmap.get(k).i===0)this.P[k]=add(this.P[i],mv(this.R[i],sub(this.A.bones[k].p,this.A.bones[i].p)));continue}const b=this.A.bones[k],p=b.par;this.P[k]=add(this.P[p],mv(this.R[p],sub(b.p,this.A.bones[p].p)));if(!this.ch.has(k))this.R[k]=this.R[p];else this.R[k]=this.R[p];this.carry(k,skip)}}
  apply(sk){for(let i=0;i<this.R.length;i++){const r=this.R[i],p=this.P[i];sk.bones[i].matrixWorld.set(r[0],r[1],r[2],p[0],r[3],r[4],r[5],p[1],r[6],r[7],r[8],p[2],0,0,0,1)}}
  // where a rest-pose surface point is right now
  at(q){const o=[0,0,0];for(let j=0;j<4;j++){const w=q.sw[j];if(!w)continue;const b=q.si[j],x=mv(this.R[b],sub(q.p,this.A.bones[b].p));for(let c=0;c<3;c++)o[c]+=w*(x[c]+this.P[b][c])}return o}

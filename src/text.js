@@ -1,5 +1,5 @@
 // Labels, field notes and the people who write in asking for things
-import {PARTS} from './parts.js';import {SKINS,ELEMENTS,MEET} from './skins.js';import {JOINS} from './joins.js';import {traits,part,kidsOf,count} from './genome.js';import {rng,hash} from './vec.js';
+import {PARTS} from './parts.js';import {SKINS,ELEMENTS,MEET} from './skins.js';import {JOINS} from './joins.js';import {traits,part,kidsOf,count} from './genome.js';import {rng,hash} from './vec.js';import {SERUMS,MIX,mixes,travel} from './serums.js';
 export const TRAIT={might:'Might',speed:'Speed',grace:'Grace',bite:'Bite',dread:'Dread',charm:'Charm',wit:'Wit',armor:'Armor',fly:'Flight',swim:'Swimming',climb:'Climbing',venom:'Venom',stench:'Stench',glow:'Glow',slime:'Slime'};
 export const num=n=>['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'][n]||String(n);
 const Cap=s=>s[0].toUpperCase()+s.slice(1),pl=(n,w)=>num(n)+' '+w+(n===1?'':'s');
@@ -8,12 +8,13 @@ export function notes(G){const x=traits(G),r=rng(hash(G.name+G.parts.length)),pi
  const dn=[...new Set(G.parts.filter(p=>['head','body','limb','wing','tail'].includes(PARTS[p.type].cat)).map(p=>PARTS[p.type].donor))].filter(d=>!/unknown|nothing|somebody|machine|dead/.test(d));
  if(dn.length>1)o.push('Part '+list(dn.slice(0,4))+(dn.length>4?', and more besides':'')+'.');else if(dn.length)o.push('Almost entirely '+dn[0]+'.');
  const bits=[];if(x.heads>1)bits.push(pl(x.heads,'head'));if(x.eyes)bits.push(pl(x.eyes,'eye'));bits.push(x.legs?pl(x.legs,'leg'):'nothing to stand on');if(x.arms)bits.push(pl(x.arms,'arm'));if(x.wings)bits.push(pl(x.wings,'wing'));o.push(Cap(list(bits))+'.');
+ const L=(G.serums||[]),live=L.filter(s=>!s.off),nm=id=>PARTS[part(G,id).type].name.toLowerCase(),mx=mixes(G);if(mx.length)o.push(MIX[mx[0]][1]);const sv=new Set();for(const s of live.slice().sort((a,b)=>b.dose-a.dose)){if(sv.has(s.k)||sv.size>1)continue;sv.add(s.k);o.push(`${s.reach==='all'||s.at===G.parts[0].id?'It':'The '+nm(s.at)} ${SERUMS[s.k].does}.`)}for(const s of live){const z=travel(G,s).stop.map(id=>part(G,id)).find(p=>['bolted','soldered'].includes(p.join));if(z){o.push(`The ${z.join==='bolted'?'bolts':'solder'} on the ${nm(z.id)} ${z.join==='bolted'?'are':'is'} holding the ${SERUMS[s.k].name.toLowerCase()} back.`);break}}if(L.some(s=>s.off))o.push('Something is asleep in its blood.');
  const seen=new Set();for(const p of x.pairs)if(!seen.has(p.key)){seen.add(p.key);if(seen.size<3)o.push('It '+MEET[p.key][2]+'.')}
  if(x.heads>1)o.push(pick(['The heads vote on where to go.','The heads are not on speaking terms.','One head sleeps while the other one worries.']));else if(!x.heads)o.push(pick(['It has no head and does not seem to miss it.','Which end is the front is a matter of opinion.']));
  if(x.wings&&T.fly>=4)o.push(pick(['Flies well, lands badly.','Gone by morning if the skylight is open.']));else if(x.wings)o.push(pick(['The wings are for show.','It has wings, and believes in them more than it should.']));
  if(T.charm>=5)o.push(pick(['Leans on visitors.','Will follow anyone home.']));if(T.dread>=6)o.push(pick(['Dogs cross the road.','The night porter has given notice.','Best introduced slowly.']));if(T.stench>=3)o.push('Keep downwind.');if(T.wit>=5)o.push(pick(['It has read your notes.','It undoes latches.']));if(T.slime>=4)o.push('Mop provided.');if(T.armor>=5)o.push('Blunted two saws.');
  if(x.joins.length>=4)o.push('Do not leave near a loose thread.');else if(x.joins.length===0&&G.parts.length>4)o.push('Not a stitch on it. Looks born that way.');
- return o.slice(0,6)}
+ return o.slice(0,L.length?8:6)}
 const has=(G,f)=>G.parts.some(p=>f(p,PARTS[p.type]));const cnt=(G,f)=>{const n=count(G);let s=0;for(const p of G.parts)if(f(p,PARTS[p.type]))s+=n.get(p.id);return s};
 // each order: who, what they wrote, what it takes
 export const ORDERS=[
@@ -31,5 +32,7 @@ export const ORDERS=[
  ['Kintsugi Society','Break something, then make the breaking worth looking at.',[['Four seams mended in gold',G=>cnt(G,p=>p.parent!==-1&&p.join==='gold')>=4],['Porcelain in it',G=>has(G,p=>p.skin.id==='porcelain')]]],
  ['A Voice on the Telephone','You know what I want. Make it dark. Make it quiet. Give it hands.',[['Darkness in it',(G,x)=>x.els.includes('dark')||has(G,p=>p.skin.id==='shadow')],['Four hands or more',G=>cnt(G,p=>['arm_man','arm_claw','stitchhand','arm_crab'].includes(p.type))>=4],['Dread 7 or more',(G,x)=>x.T.dread>=7]]],
  ['Royal Menagerie, Accounts','One animal that does the work of six. We counted the donors last time, and we will count them again.',[['Six different donors or more',(G,x)=>x.donors.length>=6],['Every sort of part: head, limb, wing, tail, horn',G=>['head','limb','wing','tail','horn'].every(c=>has(G,(p,d)=>d.cat===c))]]],
+ ['St. Lucy\'s Eye Hospital','We are short of witnesses. Send one patient who can see all of the ward at once.',[['Twelve eyes or more',(G,x)=>x.eyes>=12],['One head at most',(G,x)=>x.heads<=1]]],
+ ['Quarantine Office','Prove it can be contained. We want to see it spreading and we want to see it stop.',[['A serum that has spread to another part',G=>(G.serums||[]).some(s=>s.reach==='spread'&&travel(G,s).at.size>1)],['Bolts or solder holding it back',G=>(G.serums||[]).some(s=>travel(G,s).stop.some(id=>['bolted','soldered'].includes(part(G,id).join)))]]],
 ];
 export {Cap,list};
