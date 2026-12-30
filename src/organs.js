@@ -10,7 +10,9 @@ function star(f,C,nu,nv,R=1.2){const g={p:[],n:[],av:[],al:[],idx:[]},e=.004;for
  const at=(j,i)=>j===0?0:j===nv?1+(nv-1)*nu:1+(j-1)*nu+(i%nu);for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=at(j,i),b=at(j,i+1),c=at(j+1,i),d=at(j+1,i+1);if(j)g.idx.push(a,b,c);if(j<nv-1)g.idx.push(b,d,c)}return g}
 function tube(P,o={}){let g;Ctx.prototype.horn.call({b0:0,A:{ghost:[]},M:{s:1},w:p=>p,_smooth:Ctx.prototype._smooth,_push(q){g=q}},P,{pick:false,...o});const c=o.c||[0,0,0],R=o.R||0;return{p:g.p,n:g.n,al:g.al,idx:g.idx,av:R?g.p.map((p,i)=>clamp(.35+.65*smooth(.35,1,Math.hypot(...sub(p,c))/R)+.25*Math.max(0,dot(g.n[i],norm(sub(p,c))))*.6,.2,1)):null}}
 // put a finished shape in the animal. bw(p) names the bones it hangs on
-function set(c,g,bw,zone=0){const k=p=>[p[0]*c.W,p[1]*c.W,p[2]*c.L],si=[],sw=[];for(const p of g.p){const w=typeof bw==='number'?[[bw,1]]:bw(p);si.push([0,1,2,3].map(i=>w[i]?w[i][0]:0));sw.push([0,1,2,3].map(i=>w[i]?w[i][1]:0))}c._push({p:g.p.map(k),n:g.n.map(n=>norm([n[0]/c.W,n[1]/c.W,n[2]/c.L])),al:g.al,idx:g.idx,si,sw,zone,ao:false,av:g.av})}
+const box=g=>g.box||(g.box=[0,1,2,3,4,5,6,7].map(i=>[0,1,2].map(j=>{let a=1e9,b=-1e9;for(const p of g.p){if(p[j]<a)a=p[j];if(p[j]>b)b=p[j]}return i>>j&1?b:a})));
+// the page only needs to know an organ is there and how big; the workers build it
+function set(c,g,bw,zone=0){if(c.A.light){c.A.hard.push({part:c.i,zone,p:box(g).map(p=>c.w([p[0]*c.W,p[1]*c.W,p[2]*c.L])),n:[],idx:[]});return}const k=p=>[p[0]*c.W,p[1]*c.W,p[2]*c.L],si=[],sw=[];for(const p of g.p){const w=typeof bw==='number'?[[bw,1]]:bw(p);si.push([0,1,2,3].map(i=>w[i]?w[i][0]:0));sw.push([0,1,2,3].map(i=>w[i]?w[i][1]:0))}c._push({p:g.p.map(k),n:g.n.map(n=>norm([n[0]/c.W,n[1]/c.W,n[2]/c.L])),al:g.al,idx:g.idx,si,sw,zone,ao:false,av:g.av})}
 const grab=(c,p,r)=>c.A.ghost.push({a:c.w(p),b:c.w(add(p,[0,.001,0])),ra:r*c.M.s,rb:r*c.M.s,part:c.i});
 /* ---- the shelf ---- */
 const heart=()=>star((x,y,z)=>{let d=U(E(x,y+.06,z-.02,.25,.3,.23),E(x+.07,y+.27,z+.02,.13,.14,.13),.12);d=U(d,E(x-.16,y-.19,z-.03,.13,.12,.15),.05);d=U(d,E(x+.15,y-.2,z+.03,.13,.12,.14),.05);return d+gr(x*.75+z*.6+.02,.022,.016)*smooth(.2,.0,y)+gr(y-.11,.02,.014)},[0,-.04,0],44,34,.6);
@@ -39,7 +41,7 @@ export function addOrgans(def,sk){
 }
 /* ---- bones, for flesh you can see through ---- */
 const vert=()=>star((x,y,z)=>{let d=E(x,y,z,.5,.46,.44);d=U(d,E(x,y-.75,z+.12,.12,.62,.2),.2);return U(d,E(Math.abs(x)-.55,y-.2,z+.05,.42,.13,.17),.2)},[0,.1,0],20,16,1.6);
-export function skeleton(A,I,skinAt){const c=I.ctx,cat=I.def.cat,F=I.F,s=I.M.s,inside=p=>{const w=c.w(p);return Math.max(.012,-sample(F,w[0],w[1],w[2])/s)},ghost=A.ghost.length;
+export function skeleton(A,I,skinAt){if(A.light){A.hard.push({part:I.idx,zone:4,p:[],n:[],idx:[]});return}const c=I.ctx,cat=I.def.cat,F=I.F,s=I.M.s,inside=p=>{const w=c.w(p);return Math.max(.012,-sample(F,w[0],w[1],w[2])/s)},ghost=A.ghost.length;
  const own=[];for(let i=1;i<A.bones.length;i++)if(A.bones[i].part===I.idx&&!['lid','eye','jaw','finger','heart','key'].includes(A.bones[i].tag))own.push(i);const near=p=>{const w=c.w(p);let b=c.b0,e=1e9;for(const i of own){const d=len(sub(A.bones[i].p,w));if(d<e){e=d;b=i}}return b};
  const G=once('vert',vert),bead=(p,t,r)=>{const up=norm(mad(c.up,t,-dot(c.up,t))),Z=Math.abs(dot(c.up,t))>.9?norm(mad([0,0,-1],t,dot([0,0,1],t))):up,X=cross(Z,t),q=v=>add(mul(X,v[0]),add(mul(Z,v[1]),mul(t,v[2]))),b=near(p);c._push({p:G.p.map(v=>add(p,mul(q(v),r))),n:G.n.map(q),al:G.al.map(()=>.6),idx:G.idx,si:G.p.map(()=>[b,0,0,0]),sw:G.p.map(()=>[1,0,0,0]),zone:4,ao:false,av:G.av});return Z};
  const Q=c.axis,at=t=>spline(Q,t),tan=t=>norm(sub(at(Math.min(1,t+.03)),at(Math.max(0,t-.03))));

@@ -23,21 +23,21 @@ export class Engine{
   const draft=!(this.shown===ver||!this.quick),h=draft?this.dh:this.fh;const G=JSON.parse(JSON.stringify(this.G));
   if(!draft&&this.shown===ver&&this.hold){return}
   this.busy=true;const t0=performance.now();this.main.run({G,h,draft}).then(B=>{this.busy=false;const ms=performance.now()-t0;if(draft)this.dh=clamp(Math.round(this.dh*(ms>600?1.2:ms>260?1.12:ms<130?.93:1)*500)/500,.026,.06);
-   if(ver===this.ver||draft){this.put(assemble(G),B,ver);this.fine=!draft&&ver===this.ver}clearTimeout(this.tm);if(this.ver!==ver)this.pump();else if(draft)this.tm=setTimeout(()=>this.pump(),this.hold?420:90);this.on.built&&this.on.built(!draft)},e=>{this.busy=false;console.error(e);this.on.fail&&this.on.fail(e)})}
+   if(ver===this.ver||draft){this.put(assemble(G,true),B,ver);this.fine=!draft&&ver===this.ver}clearTimeout(this.tm);if(this.ver!==ver)this.pump();else if(draft)this.tm=setTimeout(()=>this.pump(),this.hold?420:90);this.on.built&&this.on.built(!draft)},e=>{this.busy=false;console.error(e);this.on.fail&&this.on.fail(e)})}
  release(){this.hold=false;if(!this.busy)this.pump()}
  put(A,B,ver){this.c.set(A,B);this.life.set(A);this.F=packPrims(A.prims,A.parts);this.pairs=pairsOf(A.G);this.shown=ver;this.marks();
   if(this.popId){const id=this.popId;this.popId=null;const s=new Set();A.insts.forEach((I,i)=>{if(I.p.id===id||(I.pi>=0&&s.has(I.pi)))s.add(i)});this.pop={s,t:0,root:A.insts.map((I,i)=>I.p.id===id&&!I.p.v?i:-1)}}
   const g=A.insts.find(I=>EL[I.p.el]||EL[I.p.skin.id]);this.glowAt=g||null;if(g)this.v.glow.color.set(EL[g.p.el]||EL[g.p.skin.id]);
   if(this.reframe){this.frame(B.bounds,this.reframe==='now');this.reframe=null}}
  // colour, pattern and element edits need no new surface
- paint(G){this.G=G;if(!this.c.A)return;const A=assemble(G);if(A.insts.length!==this.c.A.insts.length){this.set(G);return}A.H=this.c.A.H;this.c.repaint(A);this.life.A.insts=A.insts;this.pairs=pairsOf(G)}
+ paint(G){this.G=G;if(!this.c.A)return;const A=assemble(G,true);if(A.insts.length!==this.c.A.insts.length){this.set(G);return}A.H=this.c.A.H;this.c.repaint(A);this.life.A.insts=A.insts;this.pairs=pairsOf(G)}
  marks(){const A=this.c.A;if(!A)return;const f=id=>id==null?-1:A.insts.findIndex(I=>I.p.id===id);U.uSel.value=this.alive?-1:f(this.sel);U.uHov.value=this.alive?-1:f(this.hov)}
  /* ---- camera ---- */
  // the clear part of the window, in px: left,top,right,bottom insets
  inset(l,t,r,b){this.ins=[l,t,r,b];this.v.off=[(l-r)/2,(t-b)/2];if(this.v.w)this.v.shiftView()}
- size(w,h){this.v.cam.fov=w<h?46:30;this.v.size(w,h)}
- dist(b,w,h,fov=this.v.cam.fov,pad=1.12){const R=[0,1,2].map(i=>(b.hi[i]-b.lo[i])/2),rx=Math.hypot(R[0],R[2])*.93,ry=R[1]+.08,t=Math.tan(fov*Math.PI/360),ins=this.ins||[0,0,0,0],fw=Math.max(.3,(w-ins[0]-ins[2])/w),fh=Math.max(.3,(h-ins[1]-ins[3])/h);return pad*Math.max(ry/(t*fh),rx/(t*w/h*fw))+rx*.35}
- frame(b=this.c.B&&this.c.B.bounds,now){if(!b)return;const{cam,ctl}=this.v,c=[0,1,2].map(i=>(b.lo[i]+b.hi[i])/2),d=clamp(this.dist(b,this.v.w,this.v.h),2.2,13),dir=now?new THREE.Vector3(.62,.24,.75).normalize():cam.position.clone().sub(ctl.target).normalize();if(dir.y<.05||dir.y>.7)dir.y=.24;dir.normalize();const T=new THREE.Vector3(c[0]*.6,Math.max(.25,c[1]),c[2]*.8);const P=T.clone().addScaledVector(dir,d);if(now){ctl.target.copy(T);cam.position.copy(P);ctl.update()}else this.fly={T,P,t:0,a:ctl.target.clone(),b:cam.position.clone()}}
+ size(w,h){const f=w<h?46:30;if(this.base!==f)this.base=this.v.cam.fov=f;this.v.size(w,h)}
+ dist(b,w,h,fov=this.v.cam.fov,pad=1.12){const R=[0,1,2].map(i=>(b.hi[i]-b.lo[i])/2),rx=Math.hypot(R[0],R[2])*.93,ry=R[1]+.08,t=Math.tan(fov*Math.PI/360),ins=this.ins||[0,0,0,0],fw=Math.max(.3,(w-ins[0]-ins[2])/w),fh=Math.max(.2,(h-ins[1]-ins[3])/h);return pad*Math.max(ry/(t*fh),rx/(t*w/h*fw))+rx*.35}
+ frame(b=this.c.B&&this.c.B.bounds,now){if(!b)return;const{cam,ctl}=this.v,c=[0,1,2].map(i=>(b.lo[i]+b.hi[i])/2),D=clamp(this.dist(b,this.v.w,this.v.h,this.base),2.2,16),d=Math.min(D,7.3),fov=Math.min(64,Math.atan(Math.tan(this.base*Math.PI/360)*D/d)*360/Math.PI),dir=now?new THREE.Vector3(.62,.24,.75).normalize():cam.position.clone().sub(ctl.target).normalize();if(dir.y<.05||dir.y>.7)dir.y=.24;dir.normalize();const T=new THREE.Vector3(c[0]*.6,Math.max(.25,c[1]),c[2]*.8);const P=T.clone().addScaledVector(dir,d);if(now){this.fly=null;this.lens(fov);ctl.target.copy(T);cam.position.copy(P);ctl.update()}else this.fly={T,P,fov,t:0,g:cam.fov,a:ctl.target.clone(),b:cam.position.clone()}}
  /* ---- pointing ---- */
  rayAt(x,y){const r=this.canvas.getBoundingClientRect();this.v.cam.updateMatrixWorld();this.ray.setFromCamera(new THREE.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),this.v.cam);const o=this.ray.ray.origin,d=this.ray.ray.direction;return[[o.x,o.y,o.z],[d.x,d.y,d.z]]}
  // skip: set of part ids that should be seen through
@@ -66,7 +66,9 @@ export class Engine{
   if(this.fly)this.wing(dt);
   if(this.alive||this.sink>.02){const T=new THREE.Vector3(L.pos[0],v.ctl.target.y,L.pos[2]),k=1-Math.exp(-2.2*dt),d=T.sub(v.ctl.target).multiplyScalar(k);v.ctl.target.add(d);v.cam.position.add(d)}
   this.glide(dt,1);v.render(this.t)}
- wing(dt){const v=this.v,f=this.fly;f.t=Math.min(1,f.t+dt*1.7);const e=smooth(0,1,f.t);v.ctl.target.lerpVectors(f.a,f.T,e);v.cam.position.lerpVectors(f.b,f.P,e);if(f.t>=1)this.fly=null}
+ // the walls are 7.9 away, so when a creature needs more room than that the lens widens instead
+ lens(f){const c=this.v.cam;if(Math.abs(c.fov-f)>.01){c.fov=f;this.v.shiftView()}}
+ wing(dt){const v=this.v,f=this.fly;f.t=Math.min(1,f.t+dt*1.7);const e=smooth(0,1,f.t);v.ctl.target.lerpVectors(f.a,f.T,e);v.cam.position.lerpVectors(f.b,f.P,e);this.lens((f.g||v.cam.fov)+((f.fov||this.base)-(f.g||v.cam.fov))*e);if(f.t>=1)this.fly=null}
  // finish any camera move, and keep the camera inside the room
  glide(dt,done){const v=this.v;if(!done&&this.fly)this.wing(dt);v.ctl.update();const r=Math.hypot(v.cam.position.x,v.cam.position.z);if(r>7.9){v.cam.position.x*=7.9/r;v.cam.position.z*=7.9/r}}
  /* ---- photographs ---- */

@@ -1,6 +1,6 @@
 // The parts shelf. Each entry builds itself out of flesh (field prims), bones and hard pieces.
 import {add,sub,mul,mad,dot,cross,len,norm,lerp,mix,clamp,smooth,rx,ry,rz,mm,mv,rotTo,rotAxis,spline,cols} from './vec.js';
-import {limb} from './ctx.js';import {addOrgans} from './organs.js';
+import {limb} from './ctx.js';import {addOrgans} from './organs.js';import {addStrange} from './strange.js';
 const PI=Math.PI;
 const sk=(id,c1,c2,c3,pat='none',ps=1)=>({id,c1,c2:c2||c1,c3:c3||c1,pat,ps});
 export const PARTS={};
@@ -200,5 +200,6 @@ odd('tumours','Lumps and boils','mutation',sk('wetskin','#b86a5a','#5a2a2a','#e8
 odd('udder','Udder','cow',sk('hide','#e0a898','#b87068','#f0c8b8'),{place:'belly',word:['Vac','uber'],tags:{charm:1,might:1},build:c=>{const w=c.W;c.ell([0,.03,0],[.15*w,.12*c.L,.17*w],{k:.08});for(const x of[-1,1])for(const z of[-1,1])c.cone([x*.07*w,.1*c.L,z*.07*w],[x*.085*w,.19*c.L,z*.085*w],.026*w,.017*w,{k:.025});c.ax([0,0,0],[0,.05,0])}});
 odd('chimney','Smoking chimney','cottage',sk('stone','#9a4a34','#5a2a20','#c8785a'),{word:['House','domus'],tags:{fire:1,earth:1,charm:1},elem:'smoke',build:c=>{const h=.34*c.L,w=.085*c.W;c.ell([0,-.02,0],[w*1.3,.05,w*1.3],{k:.03});const box=(y0,y1,a,b)=>{const g={p:[],n:[],idx:[]},f=(n,u,v,o,U,V)=>{const s=g.p.length;for(const[x,y]of[[-1,-1],[1,-1],[1,1],[-1,1]]){g.p.push(add(o,add(mul(u,x*U),mul(v,y*V))));g.n.push(n)}const nn=cross(u,v);dot(nn,n)>0?g.idx.push(s,s+1,s+2,s,s+2,s+3):g.idx.push(s,s+2,s+1,s,s+3,s+2)};const m=(y0+y1)/2,H=(y1-y0)/2;f([1,0,0],[0,0,1],[0,1,0],[a,m,0],b,H);f([-1,0,0],[0,0,1],[0,1,0],[-a,m,0],b,H);f([0,0,1],[1,0,0],[0,1,0],[0,m,b],a,H);f([0,0,-1],[1,0,0],[0,1,0],[0,m,-b],a,H);f([0,1,0],[1,0,0],[0,0,1],[0,y1,0],a,b);c.solid(g,c.b0)};box(-.06,h,w,w);box(h*.86,h*.96,w*1.18,w*1.18);for(const s of[-1,1])c.horn([[s*w*.45,h*.98,0,w*.36],[s*w*.45,h*1.16,0,w*.3],[s*w*.45,h*1.18,0,w*.36],[s*w*.45,h*1.21,0,w*.24]],{n:18,sides:14,z:0,pick:false});c.A.ghost.push({a:c.w([0,0,0]),b:c.w([0,h,0]),ra:w,rb:w,part:c.i});c.ax([0,0,0],[0,h*.6,0])}});
 odd('stitchhand','Spare hand','somebody',sk('hide','#c99a7c','#a0654e','#e2bfa2'),{word:['Chiro','manus'],tags:{dread:2,wit:1},build:c=>{const b=c.bone([0,.1,0],c.b0,'wave');c.A.chains.push({bones:[b],part:c.i,tag:'feeler',stiff:.4});c.cone([0,-.04,0],[0,.13*c.L,0],.04*c.W,.03*c.W,{k:.03,ba:c.b0,bb:b});const g={an:[0,.13*c.L,0],toe:[0,.25*c.L,0],b:[b,b,b,b],U:[0,0,1],X:[1,0,0],side:1,stand:true};hand(c,g,4,{l:.16,r:.018});c.ax([0,0,0],[0,.1,0])}});
+PARTS.leg_bird.reach=.78;addStrange({PARTS,def,sk,neck,body,leg,flesh,swell,wing,wf,tail,odd,mouth,horn,eye,K});
 addOrgans(def,sk);
 export const CATS=[['body','Bodies'],['head','Heads'],['limb','Limbs'],['wing','Wings and fins'],['tail','Tails'],['horn','Horns'],['eye','Eyes'],['ear','Ears'],['mouth','Mouths'],['odd','Oddities'],['organ','Insides']];

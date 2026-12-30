@@ -1,9 +1,9 @@
 // Named coats (color and pattern without changing what the skin is made of), builds, and the colors of the hard bits
-export const FAMS={fur:'Fur',feather:'Feathers',scale:'Scales',skin:'Skin',shell:'Shell',horn:'Horn',wing:'Wings',dye:'Dyes'};
-const F={fur:'fur',shag:'fur',feather:'feather',beads:'scale',scute:'scale',fish:'scale',plates:'scale',hide:'skin',wrinkle:'skin',wetskin:'skin',ringed:'skin',leather:'skin',organ:'skin',chitin:'shell',nacre:'shell',bone:'horn',quills:'horn',veined:'wing',dust:'wing'};
+export const FAMS={fur:'Fur',feather:'Feathers',scale:'Scales',skin:'Skin',shell:'Shell',horn:'Horn',wing:'Wings',wood:'Wood',leaf:'Leaves',dye:'Dyes'};
+const F={fur:'fur',shag:'fur',feather:'feather',beads:'scale',scute:'scale',fish:'scale',plates:'scale',hide:'skin',wrinkle:'skin',wetskin:'skin',ringed:'skin',leather:'skin',organ:'skin',chitin:'shell',nacre:'shell',bone:'horn',quills:'horn',veined:'wing',dust:'wing',wood:'wood',bark:'wood',leaf:'leaf',moss:'leaf'};
 export const famOf=p=>F[p.skin.id]||'dye';
 // what each family is photographed on
-export const SHOWN={fur:'fur',feather:'feather',scale:'beads',skin:'wetskin',shell:'chitin',horn:'bone',dye:'slime'};
+export const SHOWN={fur:'fur',feather:'feather',scale:'beads',skin:'wetskin',shell:'chitin',horn:'bone',wood:'wood',leaf:'leaf',dye:'slime'};
 const C=(name,fam,c1,c2,c3,pat='none',ps=1)=>({name,fam,c1,c2,c3,pat,ps});
 export const COATS={
  tawny:C('Tawny','fur','#b98444','#6a3a18','#efd8ac','counter'),soot:C('Soot','fur','#25211f','#0c0a0a','#5a5250'),snow:C('Snow','fur','#ece8de','#b8b2a4','#ffffff','counter'),fox:C('Fox','fur','#c2561c','#2a1410','#f6ead8','tip'),
@@ -26,6 +26,8 @@ export const COATS={
  jade:C('Jade','horn','#5f9a72','#1f4a38','#c0e0c0','marble'),honey:C('Honey amber','horn','#c8842a','#5a2a0c','#f8d07a','gradient'),charred:C('Charred','horn','#b8a888','#100d0c','#e0d4b8','gradient'),opal:C('Opal','horn','#cfe0e4','#d490b8','#f8fff8','marble'),
  monarch:C('Monarch','wing','#d8701a','#120c0a','#fbf4e4','eyespot'),morpho:C('Morpho','wing','#1a62d8','#0a0c1c','#a0e0ff','eyespot'),luna:C('Luna','wing','#a8d8a0','#6a4a7a','#f4f8d8','eyespot'),deathshead:C('Death\u2019s-head','wing','#5a3a22','#14100e','#e0b040','eyespot'),
  cinnabar:C('Cinnabar','wing','#1a1718','#c0141c','#f04a48','eyespot'),ghost:C('Ghost','wing','#e8e4dc','#8a8a94','#ffffff','eyespot'),ember:C('Ember','wing','#7a1a10','#1a0808','#f8a028','eyespot'),orchid:C('Orchid','wing','#c060b0','#3a1450','#ffd8f0','eyespot'),
+ mahogany:C('Mahogany','wood','#8a3018','#3a0e08','#d07848'),walnut:C('Walnut','wood','#5e3c24','#24140c','#a07850'),honeyoak:C('Honey oak','wood','#c08a40','#6e4618','#eac888'),ebonized:C('Ebonized','wood','#1c1714','#080605','#54443a'),birch:C('Birch','wood','#e2d2b0','#8a7050','#fbf2dc'),weathered:C('Weathered','wood','#8c8478','#46403a','#c4bcae'),duckegg:C('Painted duck egg','wood','#8fb8ac','#4a6a60','#e8dcc0','gradient'),lacquer:C('Red lacquer','wood','#b01c14','#4c0806','#f0b050','gradient'),
+ fern:C('Fern','leaf','#4a8a34','#1f4a22','#a8d060'),maple:C('Maple in October','leaf','#d0501c','#7a1a10','#f4b440','gradient'),variegated:C('Variegated','leaf','#3f7a3a','#f0ecc8','#f6f2dc','blotch'),copperbeech:C('Copper beech','leaf','#6a2430','#2c0e1a','#c07058'),bluespruce:C('Blue spruce','leaf','#5a8a88','#28504e','#c0dcd4'),withered:C('Withered','leaf','#9a7a44','#4c3418','#d8bc80','veins'),coleus:C('Coleus','leaf','#9c1c54','#2f7030','#f0c8a0','gradient'),spotted:C('Spotted orchid','leaf','#6a9440','#3a1430','#d0d890','spots'),
  acid:C('Acid','dye','#79c943','#2f7a3a','#d6ff7a'),cherry:C('Cherry','dye','#c8202c','#5a0a18','#ff9a90'),cobalt:C('Cobalt','dye','#2456c8','#0c1f60','#90c8ff'),amber:C('Amber','dye','#e09a20','#8a3a08','#ffe68a'),
  plum:C('Plum','dye','#8a34a8','#34104a','#e8a4f8'),teal:C('Teal','dye','#18989a','#0a4450','#9af4e0'),pink:C('Hot pink','dye','#ee4a94','#8a1450','#ffc0dc'),ink:C('Ink','dye','#22222c','#08080c','#6a6a80'),
  milk:C('Milk','dye','#ece8e0','#a8a4a8','#ffffff'),copper:C('Copper','dye','#b8683a','#5a2a18','#f4b888'),gold:C('Gold','dye','#d8a62c','#7a5010','#fff0a0'),moss:C('Moss','dye','#6a7a34','#2c3818','#c0c870'),
@@ -34,7 +36,12 @@ export const IRIS=['#d9a521','#9fc23a','#4aa0c8','#c8dce4','#c0301c','#8a4ac0','
 /* the hard and bare bits: what they are when nobody has chosen */
 const lin=c=>[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});
 export const hex=a=>'#'+a.map(v=>Math.round(255*Math.min(1,Math.max(0,v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055))).toString(16).padStart(2,'0')).join('');
-export function hard(p,cat){const k=p.skin,c1=lin(k.c1),c2=lin(k.c2),c3=lin(k.c3),ear=cat==='ear'||p.type==='mushrooms',man=['manhead','grin','leg_man','arm_man','stitchhand'].includes(p.type),pale=['leg_bird','eaglehead','elephanthead','leg_elephant','leg_man','arm_man'].includes(p.type);
+// what the second color, the dark hard bits, the ivory and the metal are on parts that were never animals: [gum, claw, tooth, metal]
+const BITS={flytrap:['#a8203a','#5a1420'],sunflower:['#ffc61e','#3a2010'],cactus:['#ee5a8c','#d8c08a','#f6e490'],leg_root:['#6f9a3a'],wing_fern:['#a8d060','#4a3018'],tail_vine:['#6a3ac0','#3a2010','#f6e8f4'],horn_branch:['#f4b8cc','#6a8f3a','#f0d060'],
+ armchair:['#c8a060','#3a1c0e',0,'#c89a48'],leg_turned:[0,'#2a1c16',0,'#c89a48'],leg_cabriole:[0,'#3a1a0c','#ead8b0'],lamphead:['#f2ead6','#1a1210',0,'#b8bec4'],tail_tassel:['#d8a848',0,0,'#d0a040'],drawer:['#c03a48','#24100a',0,'#c89a48'],eye_bulb:[0,0,0,'#b89a58'],
+ cello:[0,'#120d0b','#e2c08a','#b8b0a0'],wing_harp:['#b02a20','#1a0e08',0,'#d8b048'],ear_gramophone:['#6a1420'],mouth_keys:[0,'#0c0a0a','#f0e8d2','#d0a040'],mouth_trumpet:['#a87a20',0,'#f0e8dc'],teapot:[0,'#241c18',0,'#d0a23c'],arm_whisk:[0,'#3a2015'],cutlery:[0,0,0,'#e4e4de'],ear_cup:['#8a4a1c',0,0,'#d0a23c'],candelabra:[0,'#1a1210','#efe4c8']};
+export function hard(p,cat){const x=bits(p,cat),d=BITS[p.type]||[];['gum','claw','tooth'].forEach((k,i)=>{if(d[i]&&!p[k])x[k]=lin(d[i])});x.metal=lin(p.metal||d[3]||'#b8a878');return x}
+function bits(p,cat){const k=p.skin,c1=lin(k.c1),c2=lin(k.c2),c3=lin(k.c3),ear=cat==='ear'||p.type==='mushrooms',man=['manhead','grin','leg_man','arm_man','stitchhand'].includes(p.type),pale=['leg_bird','eaglehead','elephanthead','leg_elephant','leg_man','arm_man'].includes(p.type);
  return{gum:p.gum?lin(p.gum):ear?c3.map(v=>v*.8):man?c1.map((v,j)=>v*.45+[.42,.08,.075][j]*.6):c2.map((v,j)=>v*.4+[.03,.018,.018][j]),claw:p.claw?lin(p.claw):p.type==='eaglehead'?[.78,.42,.05]:pale?[.5,.38,.26]:[.05,.038,.03],tooth:p.tooth?lin(p.tooth):[.93,.89,.78]}}
 /* builds: the same part from a different litter */
 const B=(name,o)=>({name,...o});
