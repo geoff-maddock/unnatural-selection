@@ -24,6 +24,7 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 | `plates.js`, `gif.js` | Engraving, bestiary page, card, sprite sheet, X-ray, sticker |
 | `text.js` | Field notes, traits, orders |
 | `sound.js` | Lab noises, and a voice made from the creature's heads and size |
+| `help.js`, `coach.js` | The words of the help, and the walkthrough, guide, settings and tips that show them |
 | `export.js` | GLB with a skeleton, STL for printing |
 | `main.js`, `style.css` | The lab itself |
 
@@ -35,9 +36,11 @@ Parts that were never animals go in `strange.js`, with a `kind` (`plant`, `furni
 
 ## Adding a feature
 
-Update the in-game help in the same change (issue 5 describes it; until it is built, note new features there).
+Update the in-game help in the same change. All of its words are in `src/help.js`: add or extend a page in `GUIDE`, raise `REV` and give the page that number as `since` so returning players see a New mark, and add a tip if there is a new tool. `node tests/help.cjs desktop cover` fails if a tool, a panel heading, a group of parts, a top button or a kind of drawing is not explained, or if the help points at something that is gone.
 
 ## Checks
+
+`node tests/help.cjs [desktop|phone] [cover|walk|walk2|leave|start|again]` checks the help and goes through the walkthrough by hand.
 
 `node tests/hands.cjs` and `node tests/hands.cjs phone` play the built page with a mouse and with touch. `node tests/ui.cjs W H out.png 'code'` takes staged screenshots. `node tests/many.mjs` builds many random creatures and looks for broken geometry.
 

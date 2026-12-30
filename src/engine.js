@@ -35,9 +35,9 @@ export class Engine{
  /* ---- camera ---- */
  // the clear part of the window, in px: left,top,right,bottom insets
  inset(l,t,r,b){this.ins=[l,t,r,b];this.v.off=[(l-r)/2,(t-b)/2];if(this.v.w)this.v.shiftView()}
- size(w,h){this.v.cam.fov=w<h?46:30;this.v.size(w,h)}
- dist(b,w,h,fov=this.v.cam.fov,pad=1.12){const R=[0,1,2].map(i=>(b.hi[i]-b.lo[i])/2),rx=Math.hypot(R[0],R[2])*.93,ry=R[1]+.08,t=Math.tan(fov*Math.PI/360),ins=this.ins||[0,0,0,0],fw=Math.max(.3,(w-ins[0]-ins[2])/w),fh=Math.max(.3,(h-ins[1]-ins[3])/h);return pad*Math.max(ry/(t*fh),rx/(t*w/h*fw))+rx*.35}
- frame(b=this.c.B&&this.c.B.bounds,now){if(!b)return;const{cam,ctl}=this.v,c=[0,1,2].map(i=>(b.lo[i]+b.hi[i])/2),d=clamp(this.dist(b,this.v.w,this.v.h),2.2,13),dir=now?new THREE.Vector3(.62,.24,.75).normalize():cam.position.clone().sub(ctl.target).normalize();if(dir.y<.05||dir.y>.7)dir.y=.24;dir.normalize();const T=new THREE.Vector3(c[0]*.6,Math.max(.25,c[1]),c[2]*.8);const P=T.clone().addScaledVector(dir,d);if(now){ctl.target.copy(T);cam.position.copy(P);ctl.update()}else this.fly={T,P,t:0,a:ctl.target.clone(),b:cam.position.clone()}}
+ size(w,h){const f=w<h?46:30;if(this.base!==f)this.base=this.v.cam.fov=f;this.v.size(w,h)}
+ dist(b,w,h,fov=this.v.cam.fov,pad=1.12){const R=[0,1,2].map(i=>(b.hi[i]-b.lo[i])/2),rx=Math.hypot(R[0],R[2])*.93,ry=R[1]+.08,t=Math.tan(fov*Math.PI/360),ins=this.ins||[0,0,0,0],fw=Math.max(.3,(w-ins[0]-ins[2])/w),fh=Math.max(.2,(h-ins[1]-ins[3])/h);return pad*Math.max(ry/(t*fh),rx/(t*w/h*fw))+rx*.35}
+ frame(b=this.c.B&&this.c.B.bounds,now){if(!b)return;const{cam,ctl}=this.v,c=[0,1,2].map(i=>(b.lo[i]+b.hi[i])/2),D=clamp(this.dist(b,this.v.w,this.v.h,this.base),2.2,16),d=Math.min(D,7.3),fov=Math.min(64,Math.atan(Math.tan(this.base*Math.PI/360)*D/d)*360/Math.PI),dir=now?new THREE.Vector3(.62,.24,.75).normalize():cam.position.clone().sub(ctl.target).normalize();if(dir.y<.05||dir.y>.7)dir.y=.24;dir.normalize();const T=new THREE.Vector3(c[0]*.6,Math.max(.25,c[1]),c[2]*.8);const P=T.clone().addScaledVector(dir,d);if(now){this.fly=null;this.lens(fov);ctl.target.copy(T);cam.position.copy(P);ctl.update()}else this.fly={T,P,fov,t:0,g:cam.fov,a:ctl.target.clone(),b:cam.position.clone()}}
  /* ---- pointing ---- */
  rayAt(x,y){const r=this.canvas.getBoundingClientRect();this.v.cam.updateMatrixWorld();this.ray.setFromCamera(new THREE.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),this.v.cam);const o=this.ray.ray.origin,d=this.ray.ray.direction;return[[o.x,o.y,o.z],[d.x,d.y,d.z]]}
  // skip: set of part ids that should be seen through
@@ -66,7 +66,9 @@ export class Engine{
   if(this.fly)this.wing(dt);
   if(this.alive||this.sink>.02){const T=new THREE.Vector3(L.pos[0],v.ctl.target.y,L.pos[2]),k=1-Math.exp(-2.2*dt),d=T.sub(v.ctl.target).multiplyScalar(k);v.ctl.target.add(d);v.cam.position.add(d)}
   this.glide(dt,1);v.render(this.t)}
- wing(dt){const v=this.v,f=this.fly;f.t=Math.min(1,f.t+dt*1.7);const e=smooth(0,1,f.t);v.ctl.target.lerpVectors(f.a,f.T,e);v.cam.position.lerpVectors(f.b,f.P,e);if(f.t>=1)this.fly=null}
+ // the walls are 7.9 away, so when a creature needs more room than that the lens widens instead
+ lens(f){const c=this.v.cam;if(Math.abs(c.fov-f)>.01){c.fov=f;this.v.shiftView()}}
+ wing(dt){const v=this.v,f=this.fly;f.t=Math.min(1,f.t+dt*1.7);const e=smooth(0,1,f.t);v.ctl.target.lerpVectors(f.a,f.T,e);v.cam.position.lerpVectors(f.b,f.P,e);this.lens((f.g||v.cam.fov)+((f.fov||this.base)-(f.g||v.cam.fov))*e);if(f.t>=1)this.fly=null}
  // finish any camera move, and keep the camera inside the room
  glide(dt,done){const v=this.v;if(!done&&this.fly)this.wing(dt);v.ctl.update();const r=Math.hypot(v.cam.position.x,v.cam.position.z);if(r>7.9){v.cam.position.x*=7.9/r;v.cam.position.z*=7.9/r}}
  /* ---- photographs ---- */
