@@ -30,6 +30,10 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 
 Add an entry in `parts.js`, then `npm run shelf` to photograph the shelf again (needs Playwright), then build.
 
+## Adding a feature
+
+Update the in-game help in the same change (issue 5 describes it; until it is built, note new features there).
+
 ## Checks
 
 `node tests/hands.cjs` and `node tests/hands.cjs phone` play the built page with a mouse and with touch. `node tests/ui.cjs W H out.png 'code'` takes staged screenshots. `node tests/many.mjs` builds many random creatures and looks for broken geometry.
@@ -46,7 +50,7 @@ Add an entry in `parts.js`, then `npm run shelf` to photograph the shelf again (
 
 ## Clear flesh and organs
 
-A part is see-through when it wears the `clear` skin or has the Glass serum in it; `clearOf` in `serums.js` says how much. The shader leaves clear flesh out of the solid pass and draws it afterward over whatever is inside, using the same surface. `skeleton` in `organs.js` puts bones in clear bodies, heads, limbs and tails. Organs are ordinary parts in the category `organ` with `orient:'in'`: they sit between the spine and the skin at `depth` (0 is the middle, 1 the skin) and are scaled to the room there. They are not built while the flesh around them is opaque. `stock` in `genome.js` adds the usual set the first time a body or head turns clear and marks it `st`, so organs you take out stay out. `node tests/insides.cjs [desktop|phone] [1|2]` tries all of it with real clicks.
+A part is see-through when it wears the `clear` skin or has the Glass serum in it; `clearOf` in `serums.js` says how much. The shader leaves clear flesh out of the solid pass and draws it afterward over whatever is inside, using the same surface. `skeleton` in `organs.js` puts bones in clear bodies, heads, limbs and tails. Organs are ordinary parts in the category `organ` with `orient:'in'`: they sit between the spine and the skin at `depth` (0 is the middle, 1 the skin) and are scaled to the room there. They are not built while the flesh around them is opaque. `stock` in `genome.js` adds the usual set the first time a body or head turns clear and marks it `st`, so organs you take out stay out. `assemble(G, true)` is the light version the page uses for placing and picking; the workers build the full one. `node tests/insides.cjs [desktop|phone] [1|2]` tries all of it with real clicks.
 
 ## Mutations
 

@@ -23,14 +23,14 @@ export class Engine{
   const draft=!(this.shown===ver||!this.quick),h=draft?this.dh:this.fh;const G=JSON.parse(JSON.stringify(this.G));
   if(!draft&&this.shown===ver&&this.hold){return}
   this.busy=true;const t0=performance.now();this.main.run({G,h,draft}).then(B=>{this.busy=false;const ms=performance.now()-t0;if(draft)this.dh=clamp(Math.round(this.dh*(ms>600?1.2:ms>260?1.12:ms<130?.93:1)*500)/500,.026,.06);
-   if(ver===this.ver||draft){this.put(assemble(G),B,ver);this.fine=!draft&&ver===this.ver}clearTimeout(this.tm);if(this.ver!==ver)this.pump();else if(draft)this.tm=setTimeout(()=>this.pump(),this.hold?420:90);this.on.built&&this.on.built(!draft)},e=>{this.busy=false;console.error(e);this.on.fail&&this.on.fail(e)})}
+   if(ver===this.ver||draft){this.put(assemble(G,true),B,ver);this.fine=!draft&&ver===this.ver}clearTimeout(this.tm);if(this.ver!==ver)this.pump();else if(draft)this.tm=setTimeout(()=>this.pump(),this.hold?420:90);this.on.built&&this.on.built(!draft)},e=>{this.busy=false;console.error(e);this.on.fail&&this.on.fail(e)})}
  release(){this.hold=false;if(!this.busy)this.pump()}
  put(A,B,ver){this.c.set(A,B);this.life.set(A);this.F=packPrims(A.prims,A.parts);this.pairs=pairsOf(A.G);this.shown=ver;this.marks();
   if(this.popId){const id=this.popId;this.popId=null;const s=new Set();A.insts.forEach((I,i)=>{if(I.p.id===id||(I.pi>=0&&s.has(I.pi)))s.add(i)});this.pop={s,t:0,root:A.insts.map((I,i)=>I.p.id===id&&!I.p.v?i:-1)}}
   const g=A.insts.find(I=>EL[I.p.el]||EL[I.p.skin.id]);this.glowAt=g||null;if(g)this.v.glow.color.set(EL[g.p.el]||EL[g.p.skin.id]);
   if(this.reframe){this.frame(B.bounds,this.reframe==='now');this.reframe=null}}
  // colour, pattern and element edits need no new surface
- paint(G){this.G=G;if(!this.c.A)return;const A=assemble(G);if(A.insts.length!==this.c.A.insts.length){this.set(G);return}A.H=this.c.A.H;this.c.repaint(A);this.life.A.insts=A.insts;this.pairs=pairsOf(G)}
+ paint(G){this.G=G;if(!this.c.A)return;const A=assemble(G,true);if(A.insts.length!==this.c.A.insts.length){this.set(G);return}A.H=this.c.A.H;this.c.repaint(A);this.life.A.insts=A.insts;this.pairs=pairsOf(G)}
  marks(){const A=this.c.A;if(!A)return;const f=id=>id==null?-1:A.insts.findIndex(I=>I.p.id===id);U.uSel.value=this.alive?-1:f(this.sel);U.uHov.value=this.alive?-1:f(this.hov)}
  /* ---- camera ---- */
  // the clear part of the window, in px: left,top,right,bottom insets

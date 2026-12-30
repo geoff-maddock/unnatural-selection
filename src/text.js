@@ -1,5 +1,5 @@
 // Labels, field notes and the people who write in asking for things
-import {PARTS} from './parts.js';import {SKINS,ELEMENTS,MEET} from './skins.js';import {JOINS} from './joins.js';import {traits,part,kidsOf,count} from './genome.js';import {rng,hash} from './vec.js';import {SERUMS,MIX,mixes,travel} from './serums.js';
+import {PARTS} from './parts.js';import {SKINS,ELEMENTS,MEET} from './skins.js';import {JOINS} from './joins.js';import {traits,part,kidsOf,count} from './genome.js';import {rng,hash} from './vec.js';import {SERUMS,MIX,mixes,travel,dosed,clearOf} from './serums.js';
 export const TRAIT={might:'Might',speed:'Speed',grace:'Grace',bite:'Bite',dread:'Dread',charm:'Charm',wit:'Wit',armor:'Armor',fly:'Flight',swim:'Swimming',climb:'Climbing',venom:'Venom',stench:'Stench',glow:'Glow',slime:'Slime'};
 export const num=n=>['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'][n]||String(n);
 const Cap=s=>s[0].toUpperCase()+s.slice(1),pl=(n,w)=>num(n)+' '+w+(n===1?'':'s');
@@ -35,6 +35,6 @@ export const ORDERS=[
  ['Royal Menagerie, Accounts','One animal that does the work of six. We counted the donors last time, and we will count them again.',[['Six different donors or more',(G,x)=>x.donors.length>=6],['Every sort of part: head, limb, wing, tail, horn',G=>['head','limb','wing','tail','horn'].every(c=>has(G,(p,d)=>d.cat===c))]]],
  ['St. Lucy\'s Eye Hospital','We are short of witnesses. Send one patient who can see all of the ward at once.',[['Twelve eyes or more',(G,x)=>x.eyes>=12],['One head at most',(G,x)=>x.heads<=1]]],
  ['Quarantine Office','Prove it can be contained. We want to see it spreading and we want to see it stop.',[['A serum that has spread to another part',G=>(G.serums||[]).some(s=>s.reach==='spread'&&travel(G,s).at.size>1)],['Bolts or solder holding it back',G=>(G.serums||[]).some(s=>travel(G,s).stop.some(id=>['bolted','soldered'].includes(part(G,id).join)))]]],
- ['Anatomy Theater, Lower Hall','Send us something we can teach from without opening it. The last one minded.',[['A body you can see through',G=>has(G,(p,d)=>d.cat==='body'&&p.skin.id==='clear')||(G.serums||[]).some(s=>s.k==='glass'&&!s.off&&s.dose>.4)],['Five organs or more',G=>G.parts.filter(p=>PARTS[p.type].cat==='organ').length>=5],['A brain somewhere',G=>has(G,p=>p.type==='in_brain'||p.type==='brain')]]],
+ ['Anatomy Theater, Lower Hall','Send us something we can teach from without opening it. The last one minded.',[['A body you can see through',G=>has(G,(p,d)=>d.cat==='body'&&p.skin.id==='clear')||dosed(G).parts.some(p=>PARTS[p.type].cat==='body'&&clearOf(p)>.25)],['Five organs or more',G=>G.parts.filter(p=>PARTS[p.type].cat==='organ').length>=5],['A brain somewhere',G=>has(G,p=>p.type==='in_brain'||p.type==='brain')]]],
 ];
 export {Cap,list};
