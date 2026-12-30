@@ -1,0 +1,5 @@
+// npm run build -> index.html, one file that opens straight from disk
+import {build} from 'esbuild';import fs from 'fs';import path from 'path';
+const worker=async()=>(await build({entryPoints:['src/worker.js'],bundle:true,write:false,format:'iife',minify:true})).outputFiles[0].text;
+export async function bundle(entry,minify=false){const w=await worker();const r=await build({entryPoints:[entry],bundle:true,write:false,format:'iife',minify,plugins:[{name:'w',setup(b){b.onResolve({filter:/^worker-src$/},()=>({path:'w',namespace:'w'}));b.onLoad({filter:/.*/,namespace:'w'},()=>({contents:w,loader:'text'}))}}],loader:{'.webp':'dataurl'}});return r.outputFiles[0].text}
+if(process.argv[1]&&path.resolve(process.argv[1])===path.resolve(new URL(import.meta.url).pathname)){const js=(await bundle('src/main.js',true)).replace(/<\/script/g,'<\\/script');const css=fs.readFileSync('src/style.css','utf8');const html=fs.readFileSync('src/index.html','utf8').replace('/*CSS*/',()=>css).replace('/*JS*/',()=>js);fs.writeFileSync('index.html',html);console.log('index.html',(html.length/1024|0)+' KB')}

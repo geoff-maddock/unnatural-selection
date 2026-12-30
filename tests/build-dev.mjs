@@ -1,0 +1,1 @@
+import {bundle} from '../build.mjs';import fs from 'fs';fs.mkdirSync('/tmp/out',{recursive:true});fs.writeFileSync('/tmp/out/dev.html','<body style="margin:0;background:#000"><canvas></canvas><script>'+(await bundle('tests/dev.js')).replace(/<\/script/g,'<\\/script')+'</script>');
