@@ -15,6 +15,7 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 | File | What is in it |
 | --- | --- |
 | `parts.js` | The shelf: every part, built from bones, flesh, horn and feathers |
+| `strange.js` | More of the shelf: the parts that were never animals |
 | `skins.js`, `gl.js` | Skins, patterns, elements, and the shader that paints them |
 | `joins.js` | Fourteen ways to attach things |
 | `organs.js` | Hearts, lungs, a goldfish and the rest, and the bones inside clear flesh |
@@ -29,6 +30,8 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 ## Adding a part
 
 Add an entry in `parts.js`, then `npm run shelf` to photograph the shelf again (needs Playwright), then build.
+
+Parts that were never animals go in `strange.js`, with a `kind` (`plant`, `furniture`, `instrument` or `kitchen`). The kind gives them their heading in the Parts panel and their notes, and lets the Household mood pick them. Hard and thin pieces such as strings, tines and petals are drawn as solid shapes on top of the skin, each in a color zone: 1 second color, 3 dark, 4 ivory, 5 metal. All of them can be changed in the Color panel. A leg that doesn't reach its full length when standing says so with `reach`. `node tests/strange.cjs [desktop|phone]` tries them with real clicks.
 
 ## Adding a feature
 

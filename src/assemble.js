@@ -38,7 +38,7 @@ function build(G,H,rough,light=rough){
 // light: for the page, which places and picks but leaves the heavy modelling to the workers
 export function assemble(G,light){
  G=dosed({...G,parts:G.parts.map(p=>({...DEF,...p}))});let H=1;
- for(let it=0;it<2;it++){const A=build(G,H,true),r=[];let lo=1e9,free=1e9;for(const l of A.insts){const d=l.def;if(!l.p.v&&(d.orient==='leg')&&l.p.role==='stand'&&l.ctx.n&&dot(l.ctx.n,l.ctx.up)<.55){const L=(d.id==='tentacle'?.62:.93)*l.p.len*l.M.s;const hy=l.M.t[1]-H;if(hy>-.9)r.push(L*.93-hy)}}
+ for(let it=0;it<2;it++){const A=build(G,H,true),r=[];let lo=1e9,free=1e9;for(const l of A.insts){const d=l.def;if(!l.p.v&&(d.orient==='leg')&&l.p.role==='stand'&&l.ctx.n&&dot(l.ctx.n,l.ctx.up)<.55){const L=(d.id==='tentacle'?.62:d.reach||.93)*l.p.len*l.M.s;const hy=l.M.t[1]-H;if(hy>-.9)r.push(L*.93-hy)}}
   for(const q of A.prims)if(q.op===ADD&&!q.drip&&!A.insts[q.part].p.v){const y=Math.min(q.a[1]-(q.type?Math.max(...q.r):q.ra),q.b?q.b[1]-q.rb:1e9),pt=A.insts[q.part];if(pt.def.cat==='body')lo=Math.min(lo,y-H);if(pt.def.orient!=='leg')free=Math.min(free,y-H)}
   if(r.length){r.sort((a,b)=>a-b);H=Math.max(r[r.length>>1],-lo+.03)}else{const body=A.insts[0].def.id;const fl=A.wings.length>0||['fish'].includes(body);H=fl?.55-Math.min(lo,-.3):(body==='serpent'?1.0:-lo*1)-0;if(body==="serpent"){
     let m=1e9;for(const q of A.prims)if(q.part===0&&q.op===ADD&&q.type===0&&!q.drip)m=Math.min(m,q.a[1]-q.ra-H0(A));H=-m}}

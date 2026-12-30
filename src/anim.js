@@ -37,7 +37,7 @@ export class Life{
   const B=A.bones,wings=[];for(let i=1;i<B.length;i++){const b=B[i],p=b.par,Rp=this.R[p],P=add(this.P[p],mv(Rp,sub(b.p,B[p].p)));let Q=Rp;
    const s=this.sp.get(i);if(s){const k=s.i-s.s.mid;if(k){const u=Math.abs(k)/s.n;let w=0,v=0;if(this.slither&&!fl){w=Math.sin(t*(1.4+2.6*go)-s.i*1.05)*(.035+.17*go)*(k<0?1:.45)}else w=Math.sin(cyc*6.283-s.i*.8)*.035*go*Math.sign(k);v=Math.sin(t*1.9+s.i*.4)*.008;if(fl)w+=Math.sin(t*2.6-s.i*.9)*.05*(.4+a);Q=mm(Rp,mm(ry(w),rx(v)))}}
    const h=this.nk.get(i);if(h){const o=h.i?Math.sin(t*.7+h.i*2.1)*.25*a:0;Q=mm(Rp,mm(ry((this.look[0]*(h.i%2?-.6:1)+o)*h.w+Math.sin(t*.6+h.i)*.03),rx((this.look[1]+po.dip*1.1-po.rear*.25+Math.sin(t*.83+h.i)*.05+Math.sin(cyc*12.566+1)*.03*go)*h.w)))}
-   const j=this.jaw.get(i);if(j){const ch=Math.max(0,Math.sin(t*13))*this.chew*.35+this.mouthT*.3+(.5+.5*Math.sin(t*.9))*.03*a;Q=j.side?mm(Rp,rz((A.insts[j.part].m?1:-1)*ch*.8)):mm(Rp,rx(ch*(j.small?.35:1)))}
+   const j=this.jaw.get(i);if(j){const ch=Math.max(0,Math.sin(t*13))*this.chew*.35+this.mouthT*.3+(.5+.5*Math.sin(t*.9))*.03*a;Q=j.lid?mm(Rp,rx(-ch*.55)):j.side?mm(Rp,rz((A.insts[j.part].m?1:-1)*ch*.8)):mm(Rp,rx(ch*(j.small?.35:1)))}
    const l=this.ld.get(i);if(l){const an=lid*l.open*1.05;Q=mm(Rp,rotAxis(l.ax,-an*(l.refl>0?1:-1)))}
    if(this.bt.has(i)){const q=(t*(1.2+go))%1,e=1+.1*Math.exp(-q*9)+.06*Math.exp(-Math.abs(q-.25)*16);Q=Rp.map(v=>v*e)}
    const ky=this.ky.get(i);if(ky)Q=mm(Rp,rotAxis(norm(ky.ax),t*(1+2*a)*(.4+a)*(ky.sp||1)));if(this.br.has(i)){const e=1+(.045+.05*go)*Math.sin(t*(1.9+2.2*go));Q=Rp.map(v=>v*e)}

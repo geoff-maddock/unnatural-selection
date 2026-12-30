@@ -114,7 +114,7 @@ export function buildMesh(A,h,opt={}){const sh=opt.share||{i:0,n:1};
  const cover={};for(const kd in co){const a=co[kd],n=a.length,o={n,at:new Float32Array(n*4),nor:new Float32Array(n*4),flow:new Float32Array(n*4),si:new Uint16Array(n*4),sw:new Float32Array(n*4)};a.forEach((c,i)=>{const q=c.q;o.at.set([...q.p,c.sp],i*4);o.nor.set([...q.n,c.part],i*4);o.flow.set([...q.fl,q.ao],i*4);o.si.set(q.si,i*4);o.sw.set(q.sw,i*4)});cover[kd]=o}
  // hard pieces go straight into the same buffers
  let ho=0;const body=sk.idx.length;for(const g of A.hard){const base=sk.pos.n;for(let i=0;i<g.p.length;i++){const ao=hao[ho++];
-   sk.vert(g.p[i],g.n[i],g.fl?g.fl[i]:[0,-1,0],g.part,g.part,[0,ao,g.thin||0,g.al?g.al[i]:0],[g.zone===1||g.zone===4?1:0,g.zone===2?1:0,g.zone===3||g.zone===4?1:0,g.sheet?-.02-.96*g.ch[i]:0],g.si[i],g.sw[i])}for(const t of g.idx)sk.idx.push(base+t)}
+   sk.vert(g.p[i],g.n[i],g.fl?g.fl[i]:[0,-1,0],g.part,g.part,[0,ao,g.thin||0,g.al?g.al[i]:0],[g.zone===1||g.zone===4?1:0,g.zone===2||g.zone===5?1:0,g.zone===3||g.zone===4||g.zone===5?1:0,g.sheet?-.02-.96*g.ch[i]:0],g.si[i],g.sw[i])}for(const t of g.idx)sk.idx.push(base+t)}
  const fit=buildFittings(A,F,keep,h,draft);
  const out=sk.out();const up=(a,k)=>{for(let i=1;i<a.length;i+=k)a[i]+=HY};up(out.pos,3);for(const k in cover)up(cover[k].at,4);up(fit.mesh.pos,3);const Y=q=>[q[0],q[1]+HY,q[2]];fit.pts.forEach(q=>{q.p=Y(q.p)});
  // which triangles wear fur
