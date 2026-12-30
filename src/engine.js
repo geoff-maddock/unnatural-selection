@@ -2,22 +2,27 @@
 import * as THREE from 'three';
 import workerSrc from 'worker-src';
 import {View} from './view.js';import {Creature} from './creature.js';import {Life} from './anim.js';import {FX} from './fx.js';import {U} from './gl.js';
+import {Pen} from './pen.js';
 import {assemble,axNear} from './assemble.js';import {buildMesh} from './mesh.js';import {packPrims,trace,grad} from './field.js';import {pairsOf,part as partOf} from './genome.js';
 import {add,sub,mul,mad,dot,len,norm,clamp,mix,tip,lerp,mv,smooth} from './vec.js';
-class Line{ // one worker, or the main thread if the browser refuses one
- constructor(){this.n=0;this.wait=new Map();try{this.w=new Worker(URL.createObjectURL(new Blob([workerSrc],{type:'text/javascript'})));this.w.onmessage=e=>{const p=this.wait.get(e.data.id);if(!p)return;this.wait.delete(e.data.id);e.data.error?p[1](new Error(e.data.error)):p[0](e.data.B)};this.w.onerror=e=>{e.preventDefault&&e.preventDefault();this.fall()}}catch(x){this.w=null}}
- fall(){this.w=null;for(const[id,p]of this.wait){this.wait.delete(id);setTimeout(()=>{try{p[0](this.here(p[2]))}catch(x){p[1](x)}},0)}}
+class Line{ // a crew of workers that share each creature between them, or the main thread if the browser refuses them
+ constructor(n=1){this.n=0;this.wait=new Map();this.crew=[];try{const url=URL.createObjectURL(new Blob([workerSrc],{type:'text/javascript'}));for(let i=0;i<n;i++){const w=new Worker(url);w.onerror=e=>{e.preventDefault&&e.preventDefault();this.fall()};this.crew.push(w)}
+   this.crew[0].onmessage=e=>{const p=this.wait.get(e.data.id);if(!p)return;this.wait.delete(e.data.id);e.data.error?p[1](new Error(e.data.error)):p[0](e.data.B)};
+   const ports=this.crew.slice(1).map(w=>{const c=new MessageChannel();w.postMessage({up:c.port1},[c.port1]);return c.port2});if(ports.length)this.crew[0].postMessage({ports},ports)}catch(x){this.crew=[]}}
+ fall(){for(const w of this.crew)w.terminate();this.crew=[];for(const[id,p]of this.wait){this.wait.delete(id);setTimeout(()=>{try{p[0](this.here(p[2]))}catch(x){p[1](x)}},0)}}
  here(m){this.c=this.c||[{},{}];return buildMesh(assemble(m.G),m.h,{draft:m.draft,cache:m.keep===false?undefined:this.c[m.draft?0:1]})}
- run(m){return new Promise((ok,no)=>{const id=++this.n;m={...m,id};this.wait.set(id,[ok,no,m]);if(this.w)this.w.postMessage(m);else setTimeout(()=>{this.wait.delete(id);try{ok(this.here(m))}catch(x){no(x)}},0)})}}
+ run(m){return new Promise((ok,no)=>{const id=++this.n;m={...m,id};this.wait.set(id,[ok,no,m]);if(this.crew.length)this.crew.forEach((w,i)=>w.postMessage({...m,i,n:this.crew.length}));else setTimeout(()=>{this.wait.delete(id);try{ok(this.here(m))}catch(x){no(x)}},0)})}}
+// leave a couple of cores for drawing
+const CORES=clamp((navigator.hardwareConcurrency||4)-2,1,/iPhone|iPad|Android/.test(navigator.userAgent)?3:7);
 const EL={fire:'#ff6a1a',star:'#ffd890',storm:'#8ab0ff',slime:'#7ad03a',magma:'#ff5a14'};
 export class Engine{
- constructor(canvas){this.U=U;this.canvas=canvas;this.v=new View(canvas);this.c=new Creature();this.v.scene.add(this.c.g);this.life=new Life();this.fx=new FX();this.v.scene.add(this.fx.m);this.main=new Line();this.side=null;this.dh=.04;this.ver=0;this.shown=-1;this.t=0;this.pop=null;this.sink=0;this.tmp=null;this.ray=new THREE.Raycaster();this.fh=.017;this.on={}}
+ constructor(canvas){this.U=U;this.canvas=canvas;this.v=new View(canvas);this.c=new Creature();this.v.scene.add(this.c.g);this.life=new Life();this.fx=new FX();this.v.scene.add(this.fx.m);this.main=new Line(CORES);this.side=null;this.dh=.04;this.ver=0;this.shown=-1;this.t=0;this.pop=null;this.sink=0;this.tmp=null;this.ray=new THREE.Raycaster();this.fh=.017;this.on={};this.pen=new Pen(this)}
  /* ---- keeping up with edits ---- */
  set(G,o={}){this.G=G;this.ver++;this.quick=!o.full;clearTimeout(this.tm);if(o.frame)this.reframe=o.frame;if(o.pop)this.popId=o.pop;this.pump();return this}
  pump(){if(this.busy)return;const ver=this.ver;if(this.shown===ver&&this.fine)return;
-  const draft=!(this.shown===ver||!this.quick),h=draft?this.dh:this.shown===ver&&this.dms?clamp(this.dhu*Math.pow(this.dms/5000,.667),this.fh,.028):this.fh;const G=JSON.parse(JSON.stringify(this.G));
+  const draft=!(this.shown===ver||!this.quick),h=draft?this.dh:this.fh;const G=JSON.parse(JSON.stringify(this.G));
   if(!draft&&this.shown===ver&&this.hold){return}
-  this.busy=true;const t0=performance.now();this.main.run({G,h,draft}).then(B=>{this.busy=false;const ms=performance.now()-t0;if(draft){this.dms=ms;this.dhu=h}if(draft)this.dh=clamp(Math.round(this.dh*(ms>700?1.3:ms>260?1.12:ms<130?.93:1)*500)/500,.03,.072);
+  this.busy=true;const t0=performance.now();this.main.run({G,h,draft}).then(B=>{this.busy=false;const ms=performance.now()-t0;if(draft)this.dh=clamp(Math.round(this.dh*(ms>600?1.2:ms>260?1.12:ms<130?.93:1)*500)/500,.026,.06);
    if(ver===this.ver||draft){this.put(assemble(G),B,ver);this.fine=!draft&&ver===this.ver}clearTimeout(this.tm);if(this.ver!==ver)this.pump();else if(draft)this.tm=setTimeout(()=>this.pump(),this.hold?420:90);this.on.built&&this.on.built(!draft)},e=>{this.busy=false;console.error(e);this.on.fail&&this.on.fail(e)})}
  release(){this.hold=false;if(!this.busy)this.pump()}
  put(A,B,ver){this.c.set(A,B);this.life.set(A);this.F=packPrims(A.prims,A.parts);this.pairs=pairsOf(A.G);this.shown=ver;this.marks();
@@ -36,9 +41,11 @@ export class Engine{
  /* ---- pointing ---- */
  rayAt(x,y){const r=this.canvas.getBoundingClientRect();this.v.cam.updateMatrixWorld();this.ray.setFromCamera(new THREE.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),this.v.cam);const o=this.ray.ray.origin,d=this.ray.ray.direction;return[[o.x,o.y,o.z],[d.x,d.y,d.z]]}
  // skip: set of part ids that should be seen through
- pick(x,y,skip){if(!this.F||!this.c.A)return null;const A=this.c.A,[o,d]=this.rayAt(x,y);let list=this.F.all,ban=null;if(skip){ban=new Set();A.insts.forEach((I,i)=>{if(skip.has(I.p.id)||(I.pi>=0&&ban.has(I.pi)))ban.add(i)});list=this.F.all.filter(i=>!ban.has(this.F.m[i*6+2]));if(!list.length)return null}
-  let h=trace(this.F,o,d,30,list);if(!skip)for(const g of A.ghost){// hard pieces are capsules here
-   const u=sub(g.b,g.a),w=sub(o,g.a),a=dot(d,d),b=dot(d,u),c=dot(u,u)||1e-9,e=dot(d,w),f=dot(u,w),D=a*c-b*b;let s=clamp(D>1e-9?(a*f-b*e)/D:0),t=(b*s-e)/a;if(t<0)continue;const p=mad(o,d,t),q=mad(g.a,u,s),r=mix(g.ra,g.rb,s);if(len(sub(p,q))<r&&(!h||t-r<h.t))h={t:t-r,p,part:g.part}}
+ pick(x,y,skip,into){if(!this.F||!this.c.A)return null;const A=this.c.A,[o,d]=this.rayAt(x,y);let list=this.F.all,ban=null;if(skip){ban=new Set();A.insts.forEach((I,i)=>{if(skip.has(I.p.id)||(I.pi>=0&&ban.has(I.pi)))ban.add(i)});list=this.F.all.filter(i=>!ban.has(this.F.m[i*6+2]));if(!list.length)return null}
+  let h=trace(this.F,o,d,30,list);let see=null;if(!skip)for(const g of A.ghost){const inner=A.insts[g.part].def.cat==='organ';if(inner&&!into)continue;// hard pieces are capsules here
+   const u=sub(g.b,g.a),w=sub(o,g.a),a=dot(d,d),b=dot(d,u),c=dot(u,u)||1e-9,e=dot(d,w),f=dot(u,w),D=a*c-b*b;let s=clamp(D>1e-9?(a*f-b*e)/D:0),t=(b*s-e)/a;if(t<0)continue;const p=mad(o,d,t),q=mad(g.a,u,s),r=mix(g.ra,g.rb,s);if(len(sub(p,q))<r){const c={t:t-r,p,part:g.part};if(inner){if(!see||c.t<see.t)see=c}else if(!h||c.t<h.t)h=c}}
+  // through clear flesh you reach what is inside
+  if(see&&(!h||see.t<h.t||A.insts[h.part].clear>.25))h=see;
   if(!h)return null;const I=A.insts[h.part];return{...h,inst:I,id:I.p.id}}
  // turn a surface hit into an attachment
  socket(h){const I=h.inst,l=tip(I.M,h.p),ax=I.ctx.axis,s=axNear(ax,l),n=ax.length-1,x=clamp(s)*n,i=Math.min(Math.max(0,n-1),x|0),o=n>0?lerp(ax[i],ax[i+1],x-i):ax[0]||[0,0,0];let v=sub(l,o),dir=norm(v),mid=false;if(Math.abs(l[0])<.055/I.M.s&&(I.pi<0||I.def.cat!=='limb')&&Math.abs(o[0])<.03){dir=norm([0,dir[1],dir[2]]);mid=true}const g=[0,0,0];grad(this.F,h.p[0],h.p[1],h.p[2],this.F.all,this.F.all.length,.02,g);return{parent:I.p.id,s:+s.toFixed(4),dir:dir.map(v=>+v.toFixed(4)),mid,n:g,p:h.p,scale:I.M.s/I.grow}}
@@ -47,7 +54,7 @@ export class Engine{
  where(id){const A=this.c.A;if(!A||!this.life.P)return null;const L=A.insts.map((I,i)=>[I,i]).filter(([I])=>I.p.id===id&&!I.p.v);if(!L.length)return null;let best=null;for(const[I]of L){const ax=I.ctx.axis,l=ax[Math.min(ax.length-1,Math.ceil((ax.length-1)/2))]||[0,0,0],w=I.ctx.w(l),b=I.pb,p=add(mv(this.life.R[b],sub(w,A.bones[b].p)),this.life.P[b]),q=this.project(p);if(!best||q[2]<best[2])best=q}return best}
  /* ---- the frame ---- */
  wake(on){this.alive=on;this.life.wake(on);this.flash=1;this.marks();if(on){this.fx.burst('spark',[0,(this.c.A?.H||1)*1.1,0],16,.14,1.6);this.nextGoal=1.6}else{this.life.goal=null}}
- tick(dt,cur){this.t+=dt;const v=this.v,L=this.life;U.uT.value=this.t;if(!this.c.A){v.render(this.t);return}
+ tick(dt,cur){this.t+=dt;const v=this.v,L=this.life;U.uT.value=this.t;if(this.pen.on){this.flash=0;v.grade.uniforms.flash.value=0;this.pen.tick(dt,cur);this.glide(dt);v.render(this.t);return}if(!this.c.A){v.render(this.t);return}
   this.sink+=((this.alive?1:0)-this.sink)*(1-Math.exp(-3*dt));v.set.position.y=.32*this.sink;v.table.position.y=-.335*this.sink;
   if(this.alive&&!L.goal){this.nextGoal-=dt;if(this.nextGoal<0){const a=Math.random()*6.28,r=.6+Math.random()*2;L.goal=[Math.cos(a)*r,0,Math.sin(a)*r];this.nextGoal=2+Math.random()*4}}
   L.update(dt,cur);if(L.gaze)U.uGaze.value.set(L.gaze[0],L.gaze[1],0);U.uWind.value.set(-Math.sin(L.yaw)*L.v*.35,-L.hopv*.04,-Math.cos(L.yaw)*L.v*.35);
@@ -56,13 +63,15 @@ export class Engine{
   this.fx.feed(dt,this.c.A,this.c.B,L,this.pairs||[]);this.fx.step(dt);this.fx.m.material.uniforms.uT.value=this.t;
   if(this.glowAt){const I=this.glowAt,p=add(mv(L.R[I.pb],sub(I.M.t,this.c.A.bones[I.pb].p)),L.P[I.pb]);v.glow.position.set(p[0],p[1]+.75,p[2]+.5);v.glow.intensity=(1.3+.35*Math.sin(this.t*11)*Math.sin(this.t*7.3))*(I.p.el?I.p.ea+.3:.9)}else v.glow.intensity=0;
   this.flash=Math.max(0,(this.flash||0)-dt*2.2);v.grade.uniforms.flash.value=this.flash>0?Math.pow(this.flash,2)*(Math.sin(this.t*70)>-.2?1:.2):0;
-  if(this.fly){const f=this.fly;f.t=Math.min(1,f.t+dt*1.7);const e=smooth(0,1,f.t);v.ctl.target.lerpVectors(f.a,f.T,e);v.cam.position.lerpVectors(f.b,f.P,e);if(f.t>=1)this.fly=null}
+  if(this.fly)this.wing(dt);
   if(this.alive||this.sink>.02){const T=new THREE.Vector3(L.pos[0],v.ctl.target.y,L.pos[2]),k=1-Math.exp(-2.2*dt),d=T.sub(v.ctl.target).multiplyScalar(k);v.ctl.target.add(d);v.cam.position.add(d)}
-  v.ctl.update();const r=Math.hypot(v.cam.position.x,v.cam.position.z);if(r>7.9){v.cam.position.x*=7.9/r;v.cam.position.z*=7.9/r}
-  v.render(this.t)}
+  this.glide(dt,1);v.render(this.t)}
+ wing(dt){const v=this.v,f=this.fly;f.t=Math.min(1,f.t+dt*1.7);const e=smooth(0,1,f.t);v.ctl.target.lerpVectors(f.a,f.T,e);v.cam.position.lerpVectors(f.b,f.P,e);if(f.t>=1)this.fly=null}
+ // finish any camera move, and keep the camera inside the room
+ glide(dt,done){const v=this.v;if(!done&&this.fly)this.wing(dt);v.ctl.update();const r=Math.hypot(v.cam.position.x,v.cam.position.z);if(r>7.9){v.cam.position.x*=7.9/r;v.cam.position.z*=7.9/r}}
  /* ---- photographs ---- */
- job(G,h=.036,draft=true){if(!this.side)this.side=new Line();return this.side.run({G:JSON.parse(JSON.stringify(G)),h,draft,keep:false})}
- swap(A,B,f){if(!this.tmp){this.tmp=new Creature();this.tmp.M=this.c.M}const uP=U.uP.value,uH=U.uH.value,fu=U.uFur.value,s=U.uSel.value,hv=U.uHov.value,gz=U.uGaze.value.clone(),wi=U.uWind.value.clone();U.uP.value=null;U.uSel.value=U.uHov.value=-1;U.uGaze.value.set(0,0,0);U.uWind.value.set(0,0,0);this.v.scene.add(this.tmp.g);this.c.g.visible=false;this.fx.m.visible=false;let r;try{this.tmp.set(A,B);this.tmp.sk.update();r=f(this.tmp)}finally{this.tmp.dispose();this.tmp.sk=null;if(U.uP.value)U.uP.value.dispose();this.v.scene.remove(this.tmp.g);U.uP.value=uP;U.uH.value=uH;U.uFur.value=fu;U.uSel.value=s;U.uHov.value=hv;U.uGaze.value.copy(gz);U.uWind.value.copy(wi);this.c.g.visible=true;this.fx.m.visible=true}return r}
+ job(G,h=.036,draft=true){if(!this.side)this.side=new Line(Math.min(2,CORES));return this.side.run({G:JSON.parse(JSON.stringify(G)),h,draft,keep:false})}
+ swap(A,B,f){if(!this.tmp){this.tmp=new Creature();this.tmp.M=this.c.M}const uP=U.uP.value,uH=U.uH.value,fu=U.uFur.value,s=U.uSel.value,hv=U.uHov.value,gz=U.uGaze.value.clone(),wi=U.uWind.value.clone();U.uP.value=null;U.uSel.value=U.uHov.value=-1;U.uGaze.value.set(0,0,0);U.uWind.value.set(0,0,0);const pg=this.pen.g.visible,cg=this.c.g.visible;this.pen.g.visible=false;this.v.scene.add(this.tmp.g);this.c.g.visible=false;this.fx.m.visible=false;let r;try{this.tmp.set(A,B);this.tmp.sk.update();r=f(this.tmp)}finally{this.tmp.dispose();this.tmp.sk=null;if(U.uP.value)U.uP.value.dispose();this.v.scene.remove(this.tmp.g);U.uP.value=uP;U.uH.value=uH;U.uFur.value=fu;U.uSel.value=s;U.uHov.value=hv;U.uGaze.value.copy(gz);U.uWind.value.copy(wi);this.c.g.visible=cg;this.pen.g.visible=pg;this.fx.m.visible=true}return r}
  shotCam(b,w,h,az=.7,el=.13,pad=1.08,at){const c=[0,1,2].map(i=>(b.lo[i]+b.hi[i])/2),cam=new THREE.PerspectiveCamera(22,w/h,.1,80),ins=this.ins;this.ins=null;const cs=Math.abs(Math.cos(az)),sn=Math.abs(Math.sin(az)),R=[0,1,2].map(i=>(b.hi[i]-b.lo[i])/2),rx=R[0]*cs+R[2]*sn,t=Math.tan(11*Math.PI/180),d=pad*Math.max((R[1]+.05)/t,rx/(t*w/h))+(R[0]*sn+R[2]*cs)*.4;this.ins=ins;const T=at?add(c,at):c;cam.position.set(T[0]+Math.sin(az)*Math.cos(el)*d,T[1]+Math.sin(el)*d,T[2]+Math.cos(az)*Math.cos(el)*d);cam.lookAt(...T);cam.updateMatrixWorld();cam.updateProjectionMatrix();cam.userData.d=d;cam.userData.r=Math.hypot(...R);return cam}
  // small lit portrait on a plain ground, as a canvas
  thumb(A,B,w,h,o={}){return this.swap(A,B,()=>this.beauty(w,h,this.shotCam(o.bounds||B.bounds,w,h,o.az??.7,o.el??.12,o.pad??1.1),o))}

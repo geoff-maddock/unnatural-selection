@@ -1,0 +1,42 @@
+// What the keeper writes down
+const p=(...a)=>a[Math.random()*a.length|0],f=(...l)=>{let z=-1;return(a,b,c)=>{let i=Math.random()*l.length|0;if(i===z)i=(i+1)%l.length;z=i;return l[i](a.name,b&&b.name,c)}}; // never the same line twice running
+const an=x=>/^(an?|the) /.test(x)?x:'the '+x;
+export const pen={
+ drink:f(a=>`${a} drinks as if someone might take it away.`,a=>`${a} checks its reflection. It has not improved.`,a=>`${a} drinks, then looks suspiciously at the water.`),
+ boil:f(a=>`${a} has boiled the trough.`,a=>`The trough is soup now. Thank ${a}.`),
+ freeze:f(a=>`The trough has a skin of ice on it since ${a} was there.`),
+ nap:f(a=>`${a} has gone to bed without asking.`,a=>`${a} is asleep. Parts of it are, at least.`,a=>`${a} turns round three times and falls over.`),
+ itch:f(a=>`${a} shakes. Everything stays on.`,a=>`${a} has an itch where the seam is.`,a=>`Something falls off ${a}. It was only straw.`),
+ roar:f(a=>`${a} announces itself to nobody in particular.`,a=>`${a} would like it known.`,a=>`${a} shouts at the fence. The fence backs down.`),
+ stare:f(a=>`${a} is looking at you.`,a=>`${a} has noticed the glass, and you behind it.`,a=>`${a} would like to speak to whoever is in charge.`),
+ dance:f(a=>`${a} is dancing. There is no music.`,a=>`${a} knows about half of a waltz.`,a=>`${a} has been practicing this.`),
+ ball:f(a=>`${a} has seen the ball.`,a=>`${a} believes the ball started it.`,a=>`${a} is playing for the other side, whoever that is.`),
+ share:f((a,b,k)=>`${a} lets ${b} have some of the ${k}.`,(a,b,k)=>`${a} pushes the last of the ${k} toward ${b}.`),
+ steal:f((a,b,k)=>`${a} takes the ${k} from ${b}, who had plans for it.`,(a,b,k)=>`${a} wants the ${k} more than ${b} does, and says so with an elbow.`),
+ lose:f((a,b,k)=>`${a} asks about the ${k}. ${b} says no.`,(a,b,k)=>`${b} is not sharing the ${k}. ${a} takes it badly.`),
+ eat:(a,k)=>p(`${a.name} eats the ${k} whole.`,`${a.name} has had the ${k}. It would like another ${k}.`,`The ${k} did not last long. ${a.name} looks at your hand.`),
+ stink:f((a,b)=>`${a} regrets sniffing ${b}.`,(a,b)=>`${a} sniffs ${b} and has to sit down.`),
+ like:f((a,b)=>`${a} and ${b} get on.`,(a,b)=>`${a} thinks ${b} smells of home.`,(a,b)=>`${a} has decided about ${b}. It is good news.`),
+ dislike:f((a,b)=>`${a} and ${b} do not get on.`,(a,b)=>`${b} did not care for being sniffed.`,(a,b)=>`Something about ${b} puts ${a}'s back up.`),
+ shrug:f((a,b)=>`${a} and ${b} have nothing to say to each other.`,(a,b)=>`${a} sniffs ${b}. Fine.`,(a,b)=>`${a} and ${b} agree to be polite.`),
+ romp:f((a,b)=>`${a} and ${b} are chasing each other. Nobody knows who is winning.`,(a,b)=>`${a} bows. ${b} runs. Those are the rules.`,(a,b)=>`${a} wants to play, and ${b} is it.`),
+ cower:f((a,b)=>`${b} remembers it is needed elsewhere.`,(a,b)=>`${b} makes itself small. ${a} runs it off anyway.`),
+ charm:f((a,b)=>`${b} rolls its eyes up at ${a}, and ${a} forgets what it was angry about.`,(a,b)=>`${a} cannot stay cross with ${b}. Nobody can.`),
+ fight:f((a,b)=>`${a} and ${b} are going to settle it.`,(a,b)=>`It is on. ${a} against ${b}.`,(a,b)=>`${b} does not back down. ${a} had not planned for that.`),
+ dodge:f((a,b)=>`${b} is not where ${a} thought it was.`,(a,b)=>`${a} hits the sawdust. ${b} watches.`),
+ armor:f((a,b)=>`${a} hurts itself on ${b}.`,(a,b)=>`${b} rings like a bell.`),
+ respect:f((a,b)=>`${a} won, but thinks more of ${b} than it did.`,(a,b)=>`${a} and ${b} shake on it. They are friends now, apparently.`),
+ won:f((a,b)=>`${a} wins. ${b} says it was not ready.`,(a,b)=>`${b} leaves in a hurry. ${a} sees it out.`,(a,b)=>`${a} wins, and will be unbearable about it.`),
+ court:f((a,b)=>`${a} is showing off for ${b}.`,(a,b)=>`${a} walks round and round ${b}. It means something.`),
+ reject:f((a,b)=>`${b} has a headache in every head.`,(a,b)=>`${b} hopes they can still be friends.`),
+ accept:f((a,b)=>`${b} says yes, or something very like it.`,(a,b)=>`${a} and ${b} are leaning on each other.`),
+ full:f((a,b)=>`${a} and ${b} would like a family, but the Pen is full.`),
+ cuddle:f((a,b)=>`${a} and ${b} are asleep in a heap. It is hard to say whose leg that is.`,(a,b)=>`${a} and ${b} have gone to bed.`),
+ egg:f((a,b)=>`There is an egg in the straw. ${a} and ${b} both look surprised.`,(a,b)=>`An egg. ${a} counts it twice.`),
+ hatch:(r,e)=>p(`It hatched. ${r.name}, out of ${e.a.name} and ${e.b.name}, against advice.`,`${r.name} is out, and already hungry.`),
+ grown:f(a=>`${a} is full grown. It happened when nobody was looking.`),
+ hit:{
+  fire:f((a,b)=>`${a} sets fire to the air around ${b}.`),water:f((a,b)=>`${a} drenches ${b}.`),earth:f((a,b)=>`${a} throws a good deal of gravel at ${b}.`),air:f((a,b)=>`${a} blows ${b} sideways.`),slime:f((a,b)=>`${a} gets it all over ${b}.`),dark:f((a,b)=>`${b} cannot see a thing in there with ${a}.`),metal:f((a,b)=>`${a} meets ${b} with a clang.`),storm:f((a,b)=>`${a} touches ${b}, and every hair on ${b} stands up.`),frost:f((a,b)=>`${a} breathes on ${b}. It snows.`),star:f((a,b)=>`${a} shines straight in ${b}'s eyes.`),
+  horn:h=>f((a,b)=>`${a} uses the ${h}. ${b} travels.`,(a,b)=>`${b} finds out what the ${h} is for.`,(a,b)=>`${a} lowers the ${h}. ${b} should have moved.`),tail:h=>f((a,b)=>`${a} brings the ${h} round. ${b} does not see it coming.`,(a,b)=>`${b} forgot about the ${h}.`),arm:h=>f((a,b)=>`${a} slaps ${b} with ${h==='a free hand'?h:an(h)}.`),
+  wing:f((a,b)=>`${a} beats its wings. ${b} loses its footing.`),bite:f((a,b)=>`${a} bites ${b}, not hard, but in an embarrassing place.`,(a,b)=>`${a} gets a mouthful of ${b}.`),venom:f((a,b)=>`${a} spits. ${b} goes cross-eyed.`),stench:f((a,b)=>`${a} simply stands upwind of ${b}.`),heads:f((a,b)=>`${a} comes at ${b} from both sides at once.`),lean:f((a,b)=>`${a} leans on ${b} until something gives.`,(a,b)=>`${a} sits on ${b}.`,(a,b)=>`${a} pushes. ${b} pushes back, less.`)}
+};

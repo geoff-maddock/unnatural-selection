@@ -17,6 +17,7 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 | `parts.js` | The shelf: every part, built from bones, flesh, horn and feathers |
 | `skins.js`, `gl.js` | Skins, patterns, elements, and the shader that paints them |
 | `joins.js` | Fourteen ways to attach things |
+| `organs.js` | Hearts, lungs, a goldfish and the rest, and the bones inside clear flesh |
 | `serums.js` | Mutations: how far a dose travels through the joins, and what grows because of it |
 | `anim.js`, `fx.js` | Walking, flapping, looking about, flames, drips and sparks |
 | `plates.js`, `gif.js` | Engraving, bestiary page, card, sprite sheet, X-ray, sticker |
@@ -33,9 +34,19 @@ Add an entry in `parts.js`, then `npm run shelf` to photograph the shelf again (
 
 `node tests/hands.cjs` and `node tests/hands.cjs phone` play the built page with a mouse and with touch. `node tests/ui.cjs W H out.png 'code'` takes staged screenshots. `node tests/many.mjs` builds many random creatures and looks for broken geometry.
 
+## The Pen
+
+`src/pen.js` puts up to six creatures (five on a phone) in one ring. Each has its own `Creature`, its own `Life` and its own set of shader values (`ownU` in `gl.js`). What they do is a set of small scripts written as generators, such as `*sniff`, `*fight` and `*court`, stepped once a frame. `choose` picks the next one from a creature's traits, how tired it is, and `feel(a, b)`, which starts from parts, elements and temperament (`chem`) and shifts with everything that happens. Opinions and the last group are kept in the browser. The lines in the keeper's log are in `src/pentext.js`. Poses such as bowing, rearing, crouching and lunging are the `aim` values in `Life`.
+
+`node tests/pen.cjs 6 chimera,mothbear` lets a group loose for six minutes without drawing and reports what happened, `node tests/penhands.cjs [phone]` clicks through it, and `node tests/penshot.cjs` photographs a staged moment.
+
 ## Color and varieties
 
 `src/coats.js` holds the named coats (color and pattern, never material), the builds for each kind of part, and the default colors of claws, noses and teeth. `Gn.vary` rolls another of the same part. After adding a coat run `npm run shelf` to photograph it.
+
+## Clear flesh and organs
+
+A part is see-through when it wears the `clear` skin or has the Glass serum in it; `clearOf` in `serums.js` says how much. The shader leaves clear flesh out of the solid pass and draws it afterward over whatever is inside, using the same surface. `skeleton` in `organs.js` puts bones in clear bodies, heads, limbs and tails. Organs are ordinary parts in the category `organ` with `orient:'in'`: they sit between the spine and the skin at `depth` (0 is the middle, 1 the skin) and are scaled to the room there. They are not built while the flesh around them is opaque. `stock` in `genome.js` adds the usual set the first time a body or head turns clear and marks it `st`, so organs you take out stay out. `node tests/insides.cjs [desktop|phone] [1|2]` tries all of it with real clicks.
 
 ## Mutations
 

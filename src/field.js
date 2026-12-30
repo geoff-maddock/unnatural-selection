@@ -14,7 +14,9 @@ export function packPrims(prims,parts){
  const start=new Int32Array(parts.length+1);let j=0;for(let q=0;q<parts.length;q++){start[q]=j;while(j<n&&prims[j].part===q)j++}start[parts.length]=n;
  const par=Int16Array.from(parts,p=>p.parent),jk=Float32Array.from(parts,p=>p.jk),jg=Float32Array.from(parts,p=>p.jg||0),jw=Float32Array.from(parts,p=>p.jw||.02),lump=Float32Array.from(parts,p=>p.lump||0),lf=Float32Array.from(parts,p=>p.lf||6);
  const soft=Float32Array.from(parts,p=>p.soft||0);
- return{n,f,m,start,par,jk,jg,jw,lump,lf,soft,np:parts.length,dp:new Float32Array(parts.length).fill(INF),hp:new Float32Array(n),touched:[],own:0,all:Int32Array.from({length:n},(_,i)=>i)};
+ // a ball round every shape, so far ones can be passed over without measuring them
+ const bs=new Float32Array(n*5);for(let i=0;i<n;i++){const o=i*24,b=i*5;if(m[i*6]===0){bs[b]=f[o]+f[o+4]*.5;bs[b+1]=f[o+1]+f[o+5]*.5;bs[b+2]=f[o+2]+f[o+6]*.5;bs[b+3]=Math.hypot(f[o+4],f[o+5],f[o+6])*.5+Math.max(f[o+8],f[o+8]+f[o+9])+1e-5}else{bs[b]=f[o];bs[b+1]=f[o+1];bs[b+2]=f[o+2];bs[b+3]=1/Math.min(f[o+13],f[o+14],f[o+15])}bs[b+4]=Math.max(0,f[o+3])}
+ return{n,f,m,bs,start,par,jk,jg,jw,lump,lf,soft,np:parts.length,dp:new Float32Array(parts.length).fill(INF),hp:new Float32Array(n),touched:[],own:0,all:Int32Array.from({length:n},(_,i)=>i)};
 }
 export function prim(F,i,x,y,z){const f=F.f,o=i*24;
  if(F.m[i*6]===0){const px=x-f[o],py=y-f[o+1],pz=z-f[o+2];let h=(px*f[o+4]+py*f[o+5]+pz*f[o+6])*f[o+7];h=h<0?0:h>1?1:h;F.hp[i]=h;
@@ -27,9 +29,9 @@ export function prim(F,i,x,y,z){const f=F.f,o=i*24;
  return k1<1e-7?-1/Math.max(f[o+13],f[o+14],f[o+15]):k0*(k0-1)/k1}
 const nz3=(x,y,z)=>Math.sin(x+1.7*Math.sin(y*.83+z*.31))*Math.sin(y*1.13+1.3*Math.sin(z*.9+x*.4))*Math.sin(z*1.07+1.5*Math.sin(x*.77+y*.2));
 // list must be ordered by part (ascending prim index)
-export function field(F,x,y,z,list,n){const {m,f,dp,par,jk,jg,jw,lump,lf}=F;let q=-1,d=INF,T=F.touched;T.length=0;
+export function field(F,x,y,z,list,n){const {m,f,bs,dp,par,jk,jg,jw,lump,lf}=F;let q=-1,d=INF,T=F.touched;T.length=0;
  for(let j=0;j<n;j++){const i=list[j],p=m[i*6+2];if(p!==q){if(q>=0&&d<INF){dp[q]=d;T.push(q)}q=p;d=INF}
-  const op=m[i*6+1];if(op===PAINT)continue;const e=prim(F,i,x,y,z),k=f[i*24+3];
+  const op=m[i*6+1];if(op===PAINT)continue;if(d<INF&&m[i*6]===0&&f[i*24+13]===1){const b=i*5,px=x-bs[b],py=y-bs[b+1],pz=z-bs[b+2],w=op===ADD?d+bs[b+3]+bs[b+4]:bs[b+3]+bs[b+4]-d;if(w<=0||px*px+py*py+pz*pz>w*w)continue}const e=prim(F,i,x,y,z),k=f[i*24+3];
   if(op===ADD){if(d>=INF)d=e;else if(k>0){const h=k-Math.abs(d-e);d=(d<e?d:e)-(h>0?h*h/k*.25:0)}else if(e<d)d=e}
   else if(d<INF){const g=-e;if(k>0){const h=k-Math.abs(d-g);d=(d>g?d:g)+(h>0?h*h/k*.25:0)}else if(g>d)d=g}}
  if(q>=0&&d<INF){dp[q]=d;T.push(q)}

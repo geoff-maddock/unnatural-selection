@@ -18,7 +18,7 @@ export class Ctx{
  ax(...pts){this.axis=pts}
  slot(k,s,dir,o={}){this.slots[k]={s,dir:norm(dir),...o}}
  // hard mesh from arrays of rings
- _push(g){const s=this.M,flip=det(s.r)<0;const o={part:this.i,p:g.p.map(p=>this.w(p)),n:g.n.map(n=>norm(td(s,n))),fl:g.fl&&g.fl.map(n=>norm(td(s,n))),al:g.al,ch:g.ch,si:g.si,sw:g.sw,zone:g.zone||0,sheet:g.sheet,thin:g.thin,ao:g.ao,idx:g.idx};if(flip){const q=[];for(let i=0;i<g.idx.length;i+=3)q.push(g.idx[i],g.idx[i+2],g.idx[i+1]);o.idx=q}this.A.hard.push(o);return o}
+ _push(g){const s=this.M,flip=det(s.r)<0;const o={part:this.i,p:g.p.map(p=>this.w(p)),n:g.n.map(n=>norm(td(s,n))),fl:g.fl&&g.fl.map(n=>norm(td(s,n))),al:g.al,ch:g.ch,si:g.si,sw:g.sw,zone:g.zone||0,sheet:g.sheet,thin:g.thin,ao:g.ao,av:g.av,idx:g.idx};if(flip){const q=[];for(let i=0;i<g.idx.length;i+=3)q.push(g.idx[i],g.idx[i+2],g.idx[i+1]);o.idx=q}this.A.hard.push(o);return o}
  horn(P,o={}){ // swept keratin tube through [x,y,z,r]
   const N=o.n||26,S=o.sides||14,g={p:[],n:[],fl:[],al:[],si:[],sw:[],idx:[],zone:o.z===undefined?3:o.z},bs=o.bones||[o.b??this.b0],nb=bs.length;let U=null;const C=[];for(let i=0;i<=N;i++)C.push(spline(P,i/N));
   for(let i=0;i<=N;i++){const c=C[i],t=norm(sub(C[Math.min(N,i+1)],C[Math.max(0,i-1)]));let u=U||(o.up||(Math.abs(t[0])<.9?[1,0,0]:[0,1,0]));u=norm(mad(u,t,-dot(u,t)));U=u;const w=cross(t,u),q=i/N;let r=Math.max(.0008,c[3]);const f=o.ridge?1+o.ridge*Math.pow(Math.abs(Math.sin(q*(o.rn||18)*Math.PI)),3)*(1-q*.8):1;

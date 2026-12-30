@@ -91,6 +91,7 @@ Su surf(int id,vec3 p,vec3 n,vec4 zo,float al,float thin,float ao){
  else if(m==27){col=mix(c2,c1,.4+.6*fb(p*5.+uT*.05));float bu=1.-gs(.05,.2,nz(p*17.+vec3(0,-uT*.3,0)).g);col+=c3*bu*.35;s.r=.06;s.cc=1.;s.tr=1.3;s.e=c1*.05;}
  else if(m==28){col=mix(c2,c1,.35+.65*fb(p*4.+vec3(0,uT*.2,0)));s.r=.03;s.cc=1.;s.tr=1.7;float k=1.-gs(.0,.07,abs(nz(p*9.+vec3(uT*.25,uT*.4,0)).b-.05));s.e=c3*k*.22;}
  else if(m==29){vec4 v=nz(p*7.);col=mix(c1,c3,v.a);col=mix(col,c2,(1.-gs(0.,.03,v.b))*.6);s.r=.12;s.cc=1.;s.tr=1.2;}
+ else if(m==35){col=mix(col,c2,.25*fb(p*5.));s.r=.05;s.cc=1.;s.tr=.3;}
  else if(m==30){col=c1*.4;s.r=1.;s.e=c2*.03;}
  else if(m==31){float f=fb(p*4.+uT*.06);col=mix(c2,c3,gs(.3,.7,f+.35*n.y));s.r=1.;float fl=step(.985,fract(sin(floor(uT*3.)*12.99)*43758.5))+.0;s.e=vec3(.6,.7,1.)*fl*gs(.5,.8,fb(p*5.+floor(uT*3.)))*1.6;s.tr=.6;}
  else if(m==32){vec4 v=nz(p*30.),v2=nz(p*13.+5.);float t=.6+.4*sin(uT*2.+v.a*40.);float st=(1.-gs(.02,.1,v.g))*step(.55,v.a)*t+(1.-gs(.03,.13,v2.g))*step(.8,v2.a)*1.5;float nb=gs(.45,.75,fb(p*3.));col=mix(c1,c2,nb*.8);s.e=c3*st*1.8+c2*nb*.22;s.r=.25;s.cc=.6;}
@@ -105,6 +106,7 @@ Su surf(int id,vec3 p,vec3 n,vec4 zo,float al,float thin,float ao){
  vec4 mu=pt(id,9);if(mu.x>.01){float w=mu.x*(.55+.9*fb(p*4.+2.));w=min(w,1.);float g=dot(col,vec3(.3,.55,.15));float cr=nz(p*vec3(26.,8.,26.)).b;col=mix(col,vec3(g)*vec3(.9,.8,.66)*(.6+.75*gs(0.,.22,cr)),w*.85);s.r=mix(s.r,.95,w);s.cc*=1.-w;s.tr*=1.-w;s.e*=1.-w*.7;}
  if(mu.y>.01&&zo.y<.5){float ru=nz(p*vec3(13.,1.7,13.)+vec3(0.,uT*.12,0.)).r;float w=gs(1.-mu.y-.35,1.-mu.y+.25,.55*fb(p*3.+7.)+.55*ru);w=max(w,mu.y*.5);col=mix(col,col*(.55+1.0*ru)+col*.12,w);s.r=mix(s.r,.07,w);s.cc=mix(s.cc,1.,w);s.tr+=w*.8;s.m*=1.-w*.5;}
  if(mu.z>.01&&zo.y<.5){float f=fb(p*3.6+11.),k=gs(1.-mu.z-.1,1.-mu.z+.08,f*.8+.22*fb(p*11.));vec4 v=nz(p*9.);vec3 cc=mix(mix(c1*.4,vec3(.02,.16,.27),.8),vec3(.26,.66,.8),v.a*v.a);cc*=.4+.75*gs(0.,.05,v.b);float rim=k*(1.-k)*4.;col=mix(col,cc,k);s.r=mix(s.r,.05,k);s.cc=mix(s.cc,1.,k);s.tr=mix(s.tr,.7,k);s.m*=1.-k;s.e=s.e*(1.-k)+vec3(.35,.85,1.)*rim*.35;}
+ if(mu.w>.02&&zo.y<.5){float k=gs(0.,.6,mu.w);s.r=mix(s.r,.06,k);s.cc=mix(s.cc,1.,k);s.tr=mix(s.tr,.25,k);s.m*=1.-k*.6;}
  // elements creep in from noise
  int el=int(d.x+.5)-1;if(el>=0&&zo.y<.5){float am=d.y,f=fb(p*3.2+float(el)),f2=fb(p*9.);float k=gs(1.-am-.12,1.-am+.12,f*.75+f2*.3);
   if(el==0){vec4 v=nz(p*11.+f2*1.5);float cr=1.-gs(.0,.1+.12*am,v.b);float t=.7+.3*sin(uT*2.2+f*24.);col=mix(col,vec3(.05,.035,.03)*(.5+f2),k*.85);s.e+=mix(vec3(1.,.16,.01),vec3(1.,.72,.2),cr*cr)*cr*k*3.4*t;s.r=mix(s.r,.9,k);s.m*=1.-k;}
@@ -128,8 +130,19 @@ const FH=COMMON+`flat varying vec2 vWho;varying vec3 vP;varying vec3 vRN;varying
 const SURF=/*glsl*/`int id=int(vWho.x+.5);vec3 rn=normalize(vRN);Su S0=surf(id,vP,rn,vZone,vInfo.w,vInfo.z,vInfo.y);
  if(vInfo.x>.01&&abs(vWho.x-vWho.y)>.5){float k=vInfo.x;k=smoothstep(.0,1.,k+(nz(vP*30.).r-.5)*.5*k*2.);Su S1=surf(int(vWho.y+.5),vP,rn,vZone,vInfo.w,vInfo.z,vInfo.y);S0.c=mix(S0.c,S1.c,k);S0.r=mix(S0.r,S1.r,k);S0.m=mix(S0.m,S1.m,k);S0.cc=mix(S0.cc,S1.cc,k);S0.e=mix(S0.e,S1.e,k);S0.tr=mix(S0.tr,S1.tr,k);}
  float sore=pt(id,4).x*max(vZone.w,0.);if(vZone.w>.3){sore=max(sore,pt(int(vWho.y+.5),4).x*vZone.w);}S0.c=mix(S0.c,S0.c*vec3(.75,.25,.24)+vec3(.08,.0,.0),sore*.75*(1.-S0.m));
- if(S0.m<0.){if(uMode<1&&fract(dot(floor(gl_FragCoord.xy),vec2(.5,.25)))<-S0.m*.62)discard;S0.m=0.;}float AO=mix(1.,vInfo.y,.92);`;
-const patch=(mat,{vh='',vb='',vn='',fh='',pre='',col='',nor='',post='',key})=>{mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+ if(S0.m<0.){if(uMode<1&&fract(dot(floor(gl_FragCoord.xy),vec2(.5,.25)))<-S0.m*.62)discard;S0.m=0.;}float AO=mix(1.,vInfo.y,.92);
+ // clear flesh is left out here and drawn afterwards, over whatever is inside it
+ float gl=pt(id,9).w;if(vInfo.x>.01&&abs(vWho.x-vWho.y)>.5)gl=mix(gl,pt(int(vWho.y+.5),9).w,smoothstep(0.,1.,vInfo.x));gl*=1.-clamp(vZone.x+vZone.y+vZone.z,0.,1.);
+ #ifdef CLEAR
+ if(uMode>0||gl<=.03)discard;AO=mix(AO,1.,gl);
+ #else
+ if(uMode<1&&gl>.03)discard;
+ #endif
+`;
+let CU=U; // whose uniforms the materials being made will read
+// a creature that shares the stage with others needs its own colours, height, gaze and wind
+export const ownU=()=>({...U,uP:{value:null},uH:{value:0},uSel:{value:-1},uHov:{value:-1},uGaze:{value:new THREE.Vector3()},uWind:{value:new THREE.Vector3()},uFur:{value:1}});
+const patch=(mat,{vh='',vb='',vn='',fh='',pre='',col='',nor='',post='',key})=>{const u=CU;mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
  s.vertexShader=VH+vh+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>\n${vn}`).replace('#include <begin_vertex>',`#include <begin_vertex>\nvP=position-vec3(0.,uH,0.);vRN=normal;vWho=aWho;vInfo=aInfo;vZone=aZone;vFl=aFlow;\n${vb}`);
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+FH+fh)
   .replace('#include <map_fragment>',`${pre||SURF}\n${col}\ndiffuseColor.rgb=S0.c;`)
@@ -150,8 +163,10 @@ const BUMP=/*glsl*/`{int mm=int(pt(id,0).a+.5);float al=vInfo.w;vec3 q=vP+pt(id,
  if(vZone.y>.3){float r0=nz(q*34.).r;dh+=vec2(nz((q+dx)*34.).r-r0,nz((q+dy)*34.).r-r0)*.012*vZone.y;}
  normal=bumpN(normal,-vViewPosition,dh,faceDirection);}`;
 const base=o=>new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.6,metalness:0,clearcoat:1,...o});
-export function materials(){const M={};
+export function materials(u=U){CU=u;const M={};
  M.skin=base({side:THREE.DoubleSide});patch(M.skin,{key:'skin',nor:BUMP});
+ M.clear=base({side:THREE.DoubleSide,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor,roughness:.05});M.clear.defines={...M.clear.defines,CLEAR:1};
+ patch(M.clear,{key:'clear',nor:BUMP.replace('*.0042*','*.0016*'),post:`{float rim=pow(1.-clamp(abs(dot(normal,vd)),0.,1.),1.8),bl;float pq=pattern(int(pt(id,1).a+.5),vP+pt(id,3).z*.37,normalize(vRN),vInfo.w,pt(id,2).a,bl);float ga=mix(1.,.13+.6*rim+.34*pq,smoothstep(.03,1.,gl));ga=clamp(max(ga,dot(S0.e,vec3(.4))),0.,1.);outgoingLight-=totalDiffuse*(1.-ga);if(!gl_FrontFacing){ga*=.35;outgoingLight*=.35;}diffuseColor.a=ga;}`});
  M.fur=base({side:THREE.FrontSide,clearcoat:0});patch(M.fur,{key:'fur',vh:`uniform sampler2D uP;uniform float uT,uFur;uniform vec3 uWind;varying float vL;`,
   vb:`{float lay=(float(gl_InstanceID)+1.)/uFur;vL=lay;vec4 fp=texelFetch(uP,ivec2(int(aWho.x+.5),4),0);float bare=clamp(aZone.x+aZone.y+aZone.z,0.,1.);float ln=fp.z*(1.-smoothstep(.1,.6,bare))*(1.-.55*max(aZone.w,0.))*mix(.45,1.,aInfo.y);if(texelFetch(uP,ivec2(int(aWho.y+.5),4),0).z<.01)ln*=1.-clamp(aInfo.x*2.,0.,1.);ln*=.72+.5*sin(position.x*31.+sin(position.y*27.)*2.)*sin(position.z*29.+position.y*11.);vec3 fl=normalize(aFlow+vec3(0.,-.35,0.)*fp.z*6.);fl=normalize(fl-normal*dot(fl,normal));float cb=clamp(.35+fp.z*4.,0.,.88);float sw=sin(uT*1.7+position.x*7.+position.z*5.+position.y*4.)*.05;transformed+=(normal*(lay*mix(1.,.62,lay)*(1.-cb*.45))+(fl*cb+uWind+vec3(sw,0.,sw))*lay*lay)*ln;}`,
   fh:'varying float vL;',
@@ -177,7 +192,7 @@ export function materials(){const M={};
    if(vK.x<.5){float w=asym*sqrt(max(0.,1.-pow(y,7.)))*(.62+.38*smoothstep(0.,.2,y));if(x>w||(y>.12&&x>.12&&fract(y*7.+vK.z*3.+x*.55)<.035&&n1>.5&&x>w*.55))discard;float bd=vP.x*0.+y;float bar=smoothstep(-.1,.4,sin(y*17.+vK.z*1.5));vec3 base=mix(a0.rgb,c0.rgb,vK.y*.45);S0.c=mix(base,b0.rgb,max(smoothstep(.72,.95,y)*.75,bar*.42*step(3.5,b0.a)));}
    else{float ey=length(vec2(sx*.9,(y-.86)*5.2));float w=y>.72?sqrt(max(0.,1.-pow(abs(y-.86)/.14,2.5))):.16+.5*y*step(.0,sin(y*150.+x*9.)*.5+.5-x*.55);if(x>w)discard;S0.c=mix(a0.rgb,c0.rgb,.3+.3*sin(y*30.));if(ey<.75)S0.c=c0.rgb;if(ey<.55)S0.c=mix(a0.rgb,vec3(.1,.55,.55),.6);if(ey<.33)S0.c=b0.rgb*.5;S0.m=.35;S0.r=.35;}
    float barb=sin(y*150.-x*34.*1.);S0.c*=.86+.16*barb;S0.c=mix(S0.c,vec3(.5,.43,.32)*(.4+.6*a0.rgb),1.-smoothstep(.02,.06,x*(1.+y)));S0.c*=.82+.3*vK.z;if(vK.x<.5){S0.r=.6;S0.m=0.;}int em=int(a0.a+.5);if(em>=21&&em<=23){S0.m=.9;S0.r=.25;}AO=vInfo.y;}`});
- M.eye=base({side:THREE.FrontSide});M.eye.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=`attribute vec4 aEye;attribute vec3 aLoc;varying vec3 vLoc;varying vec4 vEye;\n`+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLoc=aLoc;vEye=aEye;');
+ M.eye=base({side:THREE.FrontSide});M.eye.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=`attribute vec4 aEye;attribute vec3 aLoc;varying vec3 vLoc;varying vec4 vEye;\n`+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLoc=aLoc;vEye=aEye;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+COMMON+`uniform vec2 uDn;varying vec3 vLoc;varying vec4 vEye;uniform vec3 uGaze;
   float eyeR=.35,eyeM=0.;vec3 eyeE=vec3(0);
   vec3 eyeCol(int id,int k){vec3 ir=pt(id,5).rgb,L=normalize(vLoc);vec3 g=normalize(vec3(uGaze.x*vEye.z,uGaze.y,1.));vec3 gx=normalize(cross(vec3(0,1,0),g)),gy=cross(g,gx);vec2 q=vec2(dot(L,gx),dot(L,gy));float z=dot(L,g);float r=length(q),a=atan(q.y,q.x);eyeR=.05;
@@ -192,10 +207,10 @@ export function materials(){const M={};
    vec3 c=mix(ic,vec3(.004),pu);if(k==1||k==2||k==0)eyeE=ir*.05*(1.-pu)*gs(1.,.6,rr);return mix(c,sc,gs(R-.03,R+.03,r));}`)
   .replace('#include <map_fragment>','int id=int(vEye.x+.5);vec4 vWho=vec4(vEye.x);Su S0;S0.c=eyeCol(id,int(vEye.y+.5));S0.m=0.;S0.e=eyeE;diffuseColor.rgb=S0.c;').replace('#include <roughnessmap_fragment>','float roughnessFactor=.4;').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=eyeE;').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat=1.;material.clearcoatRoughness=eyeR;')
   .replace('#include <dithering_fragment>','#include <dithering_fragment>\n'+GB)};M.eye.customProgramCacheKey=()=>'eye';
- M.fit=new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,vertexColors:true,clearcoat:1});M.fit.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader='attribute vec3 aMat;varying vec3 vM3;varying vec3 vP;uniform float uH;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvM3=aMat;vP=position-vec3(0.,uH,0.);');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+COMMON+'varying vec3 vM3;varying vec3 vP;uniform vec2 uDn;\nfloat hf(vec3 p){int k=int(vM3.z+.5);if(k==1)return nz(p*40.).r*1.2;if(k==2)return nz(p*85.).b*.7+nz(p*20.).r*.8;if(k==3)return weave(p,430.)*1.1;if(k==4)return nz(p*vec3(60.,20.,60.)).r*2.;if(k==5)return nz(p*8.+uT*.2).r*2.;return 0.;}')
+ M.fit=new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,vertexColors:true,clearcoat:1});M.fit.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader='attribute vec3 aMat;varying vec3 vM3;varying vec3 vP;uniform float uH;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvM3=aMat;vP=position-vec3(0.,uH,0.);');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+COMMON+'varying vec3 vM3;varying vec3 vP;uniform vec2 uDn;\nfloat hf(vec3 p){int k=int(vM3.z+.5);if(k==1)return nz(p*40.).r*1.2;if(k==2)return nz(p*85.).b*.7+nz(p*20.).r*.8;if(k==3)return weave(p,430.)*1.1;if(k==4)return nz(p*vec3(60.,20.,60.)).r*2.;if(k==5)return nz(p*8.+uT*.2).r*2.;return 0.;}')
   .replace('#include <color_fragment>','#include <color_fragment>\nint fk=int(vM3.z+.5);Su S0;S0.c=diffuseColor.rgb;if(fk==1)S0.c=mix(S0.c,vec3(.32,.14,.05),smoothstep(.45,.65,fb(vP*9.)));if(fk==2)S0.c*=.6+.7*nz(vP*30.).r;if(fk==3)S0.c*=.7+.4*weave(vP,430.)-.25*smoothstep(.5,.7,fb(vP*7.));if(fk==4)S0.c*=.5+nz(vP*30.).r;if(fk==5)S0.c+=vec3(.1,.16,0.)*nz(vP*9.).r;S0.e=vec3(0);S0.m=vM3.y;vec4 vWho=vec4(200.);diffuseColor.rgb=S0.c;')
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=vM3.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vM3.y;').replace('#include <normal_fragment_maps>','{vec3 dx=dFdx(vP),dy=dFdy(vP);float h0=hf(vP);normal=bumpN(normal,-vViewPosition,vec2(hf(vP+dx)-h0,hf(vP+dy)-h0)*.004,faceDirection);}').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat=fk==5?1.:0.;').replace('#include <dithering_fragment>','#include <dithering_fragment>\n'+GB)};M.fit.customProgramCacheKey=()=>'fit';
- for(const k in M)M[k].envMapIntensity=1;return M}
+ for(const k in M)M[k].envMapIntensity=1;CU=U;return M}
 /* small shapes for the coverings */
 export function coverGeo(kind){const p=[],n=[],uv=[],ix=[];const blade=(W,NX,NY,sh,cup,tipz)=>{for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const u=i/NX,v=j/NY,x=(u*2-1),w=sh(v);p.push(x*w*W,v,cup*(1-x*x)+tipz*v*v);n.push(x*.55,-.1,1);uv.push(u,v)}for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i;ix.push(a,a+1,a+NX+1,a+1,a+NX+2,a+NX+1)}};
  if(kind==='feather')blade(.34,2,4,()=>1,.07,-.05);if(kind==='leaf')blade(.3,2,4,()=>1,-.06,-.12);if(kind==='quill')blade(1,4,12,()=>1,.12,0);
@@ -206,5 +221,5 @@ const lin=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
 export function partTexture(A){const n=A.parts.length,W=Math.max(1,n),d=new Float32Array(W*10*4),set=(i,r,v)=>d.set(v,(r*W+i)*4);
  A.insts.forEach((I,i)=>{const p=I.p,S=SKINS[p.skin.id]||SKINS.hide,k=p.skin,c1=lin(k.c1),c2=lin(k.c2),c3=lin(k.c3);set(i,0,[...c1,S.m]);set(i,1,[...c2,PAT[k.pat]||0]);set(i,2,[...c3,(k.ps||1)*Math.pow(I.M.s,.5)]);set(i,3,[p.el?ELS.indexOf(p.el)+1:0,p.ea,(p.seed||0)%13,I.M.s]);
   const sore=['stitched','baseball','stapled','zipped'].includes(p.join)&&I.pi>=0&&S.m!==21&&S.m!==23?1:0;set(i,4,[sore,.5,A.parts[i].fur*(S.m===30?1.2:1),0]);set(i,5,[...lin(p.iris||'#d9a521'),0]);
-  const x=hard(p,I.def.cat);set(i,6,[...x.gum,0]);set(i,7,[...x.claw,p.claw?1:0]);set(i,8,[...x.tooth,0]);const u=p.mut||{};set(i,9,[u.wither||0,u.melt||0,u.crystal||0,0])});
+  const x=hard(p,I.def.cat);set(i,6,[...x.gum,0]);set(i,7,[...x.claw,p.claw?1:0]);set(i,8,[...x.tooth,0]);const u=p.mut||{};set(i,9,[u.wither||0,u.melt||0,u.crystal||0,I.clear||0])});
  const t=new THREE.DataTexture(d,W,10,THREE.RGBAFormat,THREE.FloatType);t.needsUpdate=true;return t}

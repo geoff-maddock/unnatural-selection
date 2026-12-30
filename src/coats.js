@@ -39,6 +39,7 @@ export function hard(p,cat){const k=p.skin,c1=lin(k.c1),c2=lin(k.c2),c3=lin(k.c3
 /* builds: the same part from a different litter */
 const B=(name,o)=>({name,...o});
 export const BUILDS={
+ organ:[B('Small',{len:.75,thick:.75}),B('Swollen',{len:1.15,thick:1.25}),B('Long',{len:1.4,thick:.85})],
  body:[B('Lean',{thick:.76,len:1.08}),B('Stout',{thick:1.34,len:.86}),B('Long',{len:1.5,thick:.94}),B('Compact',{len:.66,thick:1.02}),B('Gnarled',{lump:.65,thick:1.06})],
  head:[B('Snub',{twist:-.75,thick:1.1}),B('Long-faced',{twist:.8,thick:.94}),B('Swan-necked',{len:2.1,thick:.88,bend:.35}),B('Bull-necked',{len:.6,thick:1.28}),B('Heavy-skulled',{thick:1.45}),B('Gnarled',{lump:.65})],
  limb:[B('Stocky',{len:.68,thick:1.45}),B('Lanky',{len:1.45,thick:.74}),B('Muscled',{thick:1.6}),B('Spindly',{thick:.55,len:1.1}),B('Bow-legged',{bend:.8}),B('Gnarled',{lump:.65,thick:1.1})],

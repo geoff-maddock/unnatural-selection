@@ -3,13 +3,14 @@ import * as THREE from 'three';
 import {materials,coverGeo,partTexture,U} from './gl.js';
 const A3=(a,n)=>new THREE.BufferAttribute(a,n),I3=(a,n)=>new THREE.InstancedBufferAttribute(a,n);
 export class Creature{
- constructor(){this.g=new THREE.Group();this.M=materials();this.shells=16;this.parts=[]}
+ constructor(u=U){this.U=u;this.g=new THREE.Group();this.M=materials(u);this.shells=16;this.parts=[]}
  set(A,B){ // A assembled, B built
-  this.dispose();this.A=A;this.B=B;U.uH.value=A.H;if(U.uP.value)U.uP.value.dispose();U.uP.value=partTexture(A);
+  this.dispose();this.A=A;this.B=B;this.U.uH.value=A.H;if(this.U.uP.value)this.U.uP.value.dispose();this.U.uP.value=partTexture(A);
   const bones=A.bones.map(b=>{const o=new THREE.Bone();o.matrixAutoUpdate=false;o.matrixWorldAutoUpdate=false;o.matrixWorld.makeTranslation(...b.p);return o});const inv=A.bones.map(b=>new THREE.Matrix4().makeTranslation(-b.p[0],-b.p[1],-b.p[2]));this.sk=new THREE.Skeleton(bones,inv);
   const add=(geo,mat,sh=true)=>{geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),20);const m=new THREE.SkinnedMesh(geo,mat);m.frustumCulled=false;m.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),20);m.bindMode='detached';m.bind(this.sk,new THREE.Matrix4());m.castShadow=sh;m.receiveShadow=true;this.g.add(m);this.parts.push(m);return m};
-  const s=B.skin,g=new THREE.BufferGeometry();g.setAttribute('position',A3(s.pos,3));g.setAttribute('normal',A3(s.nor,3));g.setAttribute('aFlow',A3(s.flow,3));g.setAttribute('aWho',A3(s.who,2));g.setAttribute('aInfo',A3(s.info,4));g.setAttribute('aZone',A3(s.zone,4));g.setAttribute('skinIndex',A3(s.si,4));g.setAttribute('skinWeight',A3(s.sw,4));g.setIndex(A3(s.idx,1));this.skin=add(g,this.M.skin);
-  if(B.fur.length&&this.shells>0){const f=new THREE.InstancedBufferGeometry();for(const k in g.attributes)f.setAttribute(k,g.attributes[k]);f.setIndex(A3(B.fur,1));f.instanceCount=this.shells;U.uFur.value=this.shells;this.fur=add(f,this.M.fur,false)}
+  const s=B.skin,g=new THREE.BufferGeometry();g.setAttribute('position',A3(s.pos,3));g.setAttribute('normal',A3(s.nor,3));g.setAttribute('aFlow',A3(s.flow,3));g.setAttribute('aWho',A3(s.who,2));g.setAttribute('aInfo',A3(s.info,4));g.setAttribute('aZone',A3(s.zone,4));g.setAttribute('skinIndex',A3(s.si,4));g.setAttribute('skinWeight',A3(s.sw,4));g.setIndex(A3(s.idx,1));this.skin=add(g,this.M.skin);this.clear=null;
+  if(A.insts.some(I=>I.clear>.03)){const on=A.insts.map(I=>I.clear>.03),t=[],w=s.who;for(let i=0;i<s.idx.length;i+=3){const a=s.idx[i],b=s.idx[i+1],c=s.idx[i+2];if(on[w[a*2]]||on[w[a*2+1]]||on[w[b*2]]||on[w[b*2+1]]||on[w[c*2]]||on[w[c*2+1]])t.push(a,b,c)}const f=new THREE.BufferGeometry();for(const k in g.attributes)f.setAttribute(k,g.attributes[k]);f.setIndex(A3(Uint32Array.from(t),1));this.clear=add(f,this.M.clear,false);this.clear.renderOrder=2;this.skin.customDepthMaterial=this.M.shade}
+  if(B.fur.length&&this.shells>0){const f=new THREE.InstancedBufferGeometry();for(const k in g.attributes)f.setAttribute(k,g.attributes[k]);f.setIndex(A3(B.fur,1));f.instanceCount=this.shells;this.U.uFur.value=this.shells;this.fur=add(f,this.M.fur,false)}
   for(const k in B.cover){const c=B.cover[k],q=coverGeo(k),f=new THREE.InstancedBufferGeometry();f.setAttribute('position',A3(q.p,3));f.setAttribute('normal',A3(q.n,3));f.setAttribute('uv',A3(q.uv,2));f.setIndex(q.ix);f.setAttribute('iAt',I3(c.at,4));f.setAttribute('iNor',I3(c.nor,4));f.setAttribute('iFl',I3(c.flow,4));f.setAttribute('skinIndex',I3(c.si,4));f.setAttribute('skinWeight',I3(c.sw,4));this.fill(f,q.p.length/3);f.instanceCount=c.n;add(f,this.M[k],false)}
   if(A.quills.length){const n=A.quills.length,q=coverGeo('quill'),f=new THREE.InstancedBufferGeometry(),at=new Float32Array(n*4),dr=new Float32Array(n*4),up=new Float32Array(n*4),pr=new Float32Array(n*4),si=new Uint16Array(n*4),sw=new Float32Array(n*4);A.quills.forEach((l,i)=>{at.set([...l.p,l.L],i*4);dr.set([...l.d,l.w*.5],i*4);up.set([...l.u,0],i*4);pr.set([l.part,l.kind,l.tone,(i*.618)%1],i*4);si.set(l.si,i*4);sw.set(l.sw,i*4)});f.setAttribute('position',A3(q.p,3));f.setAttribute('normal',A3(q.n,3));f.setAttribute('uv',A3(q.uv,2));f.setIndex(q.ix);f.setAttribute('iAt',I3(at,4));f.setAttribute('iDir',I3(dr,4));f.setAttribute('iUp',I3(up,4));f.setAttribute('iPar',I3(pr,4));f.setAttribute('skinIndex',I3(si,4));f.setAttribute('skinWeight',I3(sw,4));this.fill(f,q.p.length/3);f.instanceCount=n;add(f,this.M.quill,false)}
   if(B.fit.idx.length){const f=new THREE.BufferGeometry(),t=B.fit;f.setAttribute('position',A3(t.pos,3));f.setAttribute('normal',A3(t.nor,3));f.setAttribute('color',A3(t.col,3));f.setAttribute('aMat',A3(t.mat,3));f.setAttribute('skinIndex',A3(t.si,4));f.setAttribute('skinWeight',A3(t.sw,4));f.setIndex(A3(t.idx,1));add(f,this.M.fit)}
@@ -18,6 +19,8 @@ export class Creature{
  }
  // the shared vertex code reads these even where a covering has none
  fill(f,n){for(const[k,c]of[['aFlow',3],['aWho',2],['aInfo',4],['aZone',4]])f.setAttribute(k,A3(new Float32Array(n*c),c))}
- repaint(A){this.A=A;if(U.uP.value)U.uP.value.dispose();U.uP.value=partTexture(A)}
+ repaint(A){this.A=A;if(this.U.uP.value)this.U.uP.value.dispose();this.U.uP.value=partTexture(A)}
  dispose(){for(const m of this.parts){this.g.remove(m);m.geometry.dispose()}this.parts=[];this.fur=null;if(this.sk)this.sk.dispose()}
+ // for good, not just between edits
+ free(){this.dispose();for(const k in this.M)this.M[k].dispose();if(this.U.uP.value)this.U.uP.value.dispose();this.U.uP.value=null}
 }

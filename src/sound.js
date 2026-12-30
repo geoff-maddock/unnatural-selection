@@ -18,6 +18,12 @@ export const play=(k,x)=>{if(!ctx())return;const t=C.currentTime+.005,r=.92+Math
  else if(k==='cut'){noise(t,3000,1.5,.01,.09,.2,900);tone(t+.05,'sine',220,60,.01,.14,.25)}
  else if(k==='switch'){noise(t,120,1,.002,.09,.7);for(let i=0;i<9;i++)noise(t+.05+Math.random()*.6,2500+Math.random()*3500,.8,.002,.02+Math.random()*.06,.28);const g=C.createGain();g.gain.value=1;g.connect(out);tone(t+.04,'sawtooth',55,110,.05,.9,.12,g);tone(t+.04,'sawtooth',82.5,166,.05,.8,.08,g);tone(t+.1,'sine',70,28,.02,1,.5)}
  else if(k==='off'){tone(t,'sawtooth',110,34,.02,.5,.12);noise(t,120,1,.002,.08,.5)}
+ else if(k==='bonk'){tone(t,'sine',210*r,70,.002,.16,.5);noise(t,700,1.2,.002,.07,.35,220)}
+ else if(k==='boing'){tone(t,'sine',150*r,330*r,.004,.2,.22)}
+ else if(k==='whoosh')noise(t,500,1.2,.08,.22,.22,1900);
+ else if(k==='munch'){for(let i=0;i<3;i++)noise(t+i*.05,1500*r+i*300,2,.004,.035,.2,600)}
+ else if(k==='lap'){noise(t,900*r,5,.01,.06,.2,2200)}
+ else if(k==='heart'){tone(t,'sine',520*r,540*r,.01,.16,.08);tone(t+.09,'sine',780*r,800*r,.01,.22,.07)}
  else if(k==='egg'){for(let i=0;i<5;i++)noise(t+i*.06+Math.random()*.03,1800+Math.random()*1500,4,.002,.03,.25);tone(t+.3,'sine',240,480,.02,.12,.12)}
  else if(k==='serum'){noise(t,2600,3,.01,.12,.3);for(let i=0;i<9;i++)tone(t+.12+i*.085+Math.random()*.03,'sine',220+i*55+Math.random()*60,520+i*80,.008,.07,.11);tone(t+.1,'triangle',90,190,.2,.7,.1)} else if(k==='stamp'){noise(t,200,1,.002,.08,.8);tone(t,'sine',95,50,.003,.12,.6)}
  else if(k==='step'){noise(t,x||300,1.2,.003,.045,.055)}};
