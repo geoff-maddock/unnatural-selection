@@ -33,6 +33,12 @@ Add an entry in `parts.js`, then `npm run shelf` to photograph the shelf again (
 
 `node tests/hands.cjs` and `node tests/hands.cjs phone` play the built page with a mouse and with touch. `node tests/ui.cjs W H out.png 'code'` takes staged screenshots. `node tests/many.mjs` builds many random creatures and looks for broken geometry.
 
+## The Pen
+
+`src/pen.js` puts up to six creatures (five on a phone) in one ring. Each has its own `Creature`, its own `Life` and its own set of shader values (`ownU` in `gl.js`). What they do is a set of small scripts written as generators, such as `*sniff`, `*fight` and `*court`, stepped once a frame. `choose` picks the next one from a creature's traits, how tired it is, and `feel(a, b)`, which starts from parts, elements and temperament (`chem`) and shifts with everything that happens. Opinions and the last group are kept in the browser. The lines in the keeper's log are in `src/pentext.js`. Poses such as bowing, rearing, crouching and lunging are the `aim` values in `Life`.
+
+`node tests/pen.cjs 6 chimera,mothbear` lets a group loose for six minutes without drawing and reports what happened, `node tests/penhands.cjs [phone]` clicks through it, and `node tests/penshot.cjs` photographs a staged moment.
+
 ## Color and varieties
 
 `src/coats.js` holds the named coats (color and pattern, never material), the builds for each kind of part, and the default colors of claws, noses and teeth. `Gn.vary` rolls another of the same part. After adding a coat run `npm run shelf` to photograph it.

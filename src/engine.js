@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import workerSrc from 'worker-src';
 import {View} from './view.js';import {Creature} from './creature.js';import {Life} from './anim.js';import {FX} from './fx.js';import {U} from './gl.js';
+import {Pen} from './pen.js';
 import {assemble,axNear} from './assemble.js';import {buildMesh} from './mesh.js';import {packPrims,trace,grad} from './field.js';import {pairsOf,part as partOf} from './genome.js';
 import {add,sub,mul,mad,dot,len,norm,clamp,mix,tip,lerp,mv,smooth} from './vec.js';
 class Line{ // a crew of workers that share each creature between them, or the main thread if the browser refuses them
@@ -15,7 +16,7 @@ class Line{ // a crew of workers that share each creature between them, or the m
 const CORES=clamp((navigator.hardwareConcurrency||4)-2,1,/iPhone|iPad|Android/.test(navigator.userAgent)?3:7);
 const EL={fire:'#ff6a1a',star:'#ffd890',storm:'#8ab0ff',slime:'#7ad03a',magma:'#ff5a14'};
 export class Engine{
- constructor(canvas){this.U=U;this.canvas=canvas;this.v=new View(canvas);this.c=new Creature();this.v.scene.add(this.c.g);this.life=new Life();this.fx=new FX();this.v.scene.add(this.fx.m);this.main=new Line(CORES);this.side=null;this.dh=.04;this.ver=0;this.shown=-1;this.t=0;this.pop=null;this.sink=0;this.tmp=null;this.ray=new THREE.Raycaster();this.fh=.017;this.on={}}
+ constructor(canvas){this.U=U;this.canvas=canvas;this.v=new View(canvas);this.c=new Creature();this.v.scene.add(this.c.g);this.life=new Life();this.fx=new FX();this.v.scene.add(this.fx.m);this.main=new Line(CORES);this.side=null;this.dh=.04;this.ver=0;this.shown=-1;this.t=0;this.pop=null;this.sink=0;this.tmp=null;this.ray=new THREE.Raycaster();this.fh=.017;this.on={};this.pen=new Pen(this)}
  /* ---- keeping up with edits ---- */
  set(G,o={}){this.G=G;this.ver++;this.quick=!o.full;clearTimeout(this.tm);if(o.frame)this.reframe=o.frame;if(o.pop)this.popId=o.pop;this.pump();return this}
  pump(){if(this.busy)return;const ver=this.ver;if(this.shown===ver&&this.fine)return;
@@ -51,7 +52,7 @@ export class Engine{
  where(id){const A=this.c.A;if(!A||!this.life.P)return null;const L=A.insts.map((I,i)=>[I,i]).filter(([I])=>I.p.id===id&&!I.p.v);if(!L.length)return null;let best=null;for(const[I]of L){const ax=I.ctx.axis,l=ax[Math.min(ax.length-1,Math.ceil((ax.length-1)/2))]||[0,0,0],w=I.ctx.w(l),b=I.pb,p=add(mv(this.life.R[b],sub(w,A.bones[b].p)),this.life.P[b]),q=this.project(p);if(!best||q[2]<best[2])best=q}return best}
  /* ---- the frame ---- */
  wake(on){this.alive=on;this.life.wake(on);this.flash=1;this.marks();if(on){this.fx.burst('spark',[0,(this.c.A?.H||1)*1.1,0],16,.14,1.6);this.nextGoal=1.6}else{this.life.goal=null}}
- tick(dt,cur){this.t+=dt;const v=this.v,L=this.life;U.uT.value=this.t;if(!this.c.A){v.render(this.t);return}
+ tick(dt,cur){this.t+=dt;const v=this.v,L=this.life;U.uT.value=this.t;if(this.pen.on){this.flash=0;v.grade.uniforms.flash.value=0;this.pen.tick(dt,cur);this.glide(dt);v.render(this.t);return}if(!this.c.A){v.render(this.t);return}
   this.sink+=((this.alive?1:0)-this.sink)*(1-Math.exp(-3*dt));v.set.position.y=.32*this.sink;v.table.position.y=-.335*this.sink;
   if(this.alive&&!L.goal){this.nextGoal-=dt;if(this.nextGoal<0){const a=Math.random()*6.28,r=.6+Math.random()*2;L.goal=[Math.cos(a)*r,0,Math.sin(a)*r];this.nextGoal=2+Math.random()*4}}
   L.update(dt,cur);if(L.gaze)U.uGaze.value.set(L.gaze[0],L.gaze[1],0);U.uWind.value.set(-Math.sin(L.yaw)*L.v*.35,-L.hopv*.04,-Math.cos(L.yaw)*L.v*.35);
@@ -60,13 +61,15 @@ export class Engine{
   this.fx.feed(dt,this.c.A,this.c.B,L,this.pairs||[]);this.fx.step(dt);this.fx.m.material.uniforms.uT.value=this.t;
   if(this.glowAt){const I=this.glowAt,p=add(mv(L.R[I.pb],sub(I.M.t,this.c.A.bones[I.pb].p)),L.P[I.pb]);v.glow.position.set(p[0],p[1]+.75,p[2]+.5);v.glow.intensity=(1.3+.35*Math.sin(this.t*11)*Math.sin(this.t*7.3))*(I.p.el?I.p.ea+.3:.9)}else v.glow.intensity=0;
   this.flash=Math.max(0,(this.flash||0)-dt*2.2);v.grade.uniforms.flash.value=this.flash>0?Math.pow(this.flash,2)*(Math.sin(this.t*70)>-.2?1:.2):0;
-  if(this.fly){const f=this.fly;f.t=Math.min(1,f.t+dt*1.7);const e=smooth(0,1,f.t);v.ctl.target.lerpVectors(f.a,f.T,e);v.cam.position.lerpVectors(f.b,f.P,e);if(f.t>=1)this.fly=null}
+  if(this.fly)this.wing(dt);
   if(this.alive||this.sink>.02){const T=new THREE.Vector3(L.pos[0],v.ctl.target.y,L.pos[2]),k=1-Math.exp(-2.2*dt),d=T.sub(v.ctl.target).multiplyScalar(k);v.ctl.target.add(d);v.cam.position.add(d)}
-  v.ctl.update();const r=Math.hypot(v.cam.position.x,v.cam.position.z);if(r>7.9){v.cam.position.x*=7.9/r;v.cam.position.z*=7.9/r}
-  v.render(this.t)}
+  this.glide(dt,1);v.render(this.t)}
+ wing(dt){const v=this.v,f=this.fly;f.t=Math.min(1,f.t+dt*1.7);const e=smooth(0,1,f.t);v.ctl.target.lerpVectors(f.a,f.T,e);v.cam.position.lerpVectors(f.b,f.P,e);if(f.t>=1)this.fly=null}
+ // finish any camera move, and keep the camera inside the room
+ glide(dt,done){const v=this.v;if(!done&&this.fly)this.wing(dt);v.ctl.update();const r=Math.hypot(v.cam.position.x,v.cam.position.z);if(r>7.9){v.cam.position.x*=7.9/r;v.cam.position.z*=7.9/r}}
  /* ---- photographs ---- */
  job(G,h=.036,draft=true){if(!this.side)this.side=new Line(Math.min(2,CORES));return this.side.run({G:JSON.parse(JSON.stringify(G)),h,draft,keep:false})}
- swap(A,B,f){if(!this.tmp){this.tmp=new Creature();this.tmp.M=this.c.M}const uP=U.uP.value,uH=U.uH.value,fu=U.uFur.value,s=U.uSel.value,hv=U.uHov.value,gz=U.uGaze.value.clone(),wi=U.uWind.value.clone();U.uP.value=null;U.uSel.value=U.uHov.value=-1;U.uGaze.value.set(0,0,0);U.uWind.value.set(0,0,0);this.v.scene.add(this.tmp.g);this.c.g.visible=false;this.fx.m.visible=false;let r;try{this.tmp.set(A,B);this.tmp.sk.update();r=f(this.tmp)}finally{this.tmp.dispose();this.tmp.sk=null;if(U.uP.value)U.uP.value.dispose();this.v.scene.remove(this.tmp.g);U.uP.value=uP;U.uH.value=uH;U.uFur.value=fu;U.uSel.value=s;U.uHov.value=hv;U.uGaze.value.copy(gz);U.uWind.value.copy(wi);this.c.g.visible=true;this.fx.m.visible=true}return r}
+ swap(A,B,f){if(!this.tmp){this.tmp=new Creature();this.tmp.M=this.c.M}const uP=U.uP.value,uH=U.uH.value,fu=U.uFur.value,s=U.uSel.value,hv=U.uHov.value,gz=U.uGaze.value.clone(),wi=U.uWind.value.clone();U.uP.value=null;U.uSel.value=U.uHov.value=-1;U.uGaze.value.set(0,0,0);U.uWind.value.set(0,0,0);const pg=this.pen.g.visible,cg=this.c.g.visible;this.pen.g.visible=false;this.v.scene.add(this.tmp.g);this.c.g.visible=false;this.fx.m.visible=false;let r;try{this.tmp.set(A,B);this.tmp.sk.update();r=f(this.tmp)}finally{this.tmp.dispose();this.tmp.sk=null;if(U.uP.value)U.uP.value.dispose();this.v.scene.remove(this.tmp.g);U.uP.value=uP;U.uH.value=uH;U.uFur.value=fu;U.uSel.value=s;U.uHov.value=hv;U.uGaze.value.copy(gz);U.uWind.value.copy(wi);this.c.g.visible=cg;this.pen.g.visible=pg;this.fx.m.visible=true}return r}
  shotCam(b,w,h,az=.7,el=.13,pad=1.08,at){const c=[0,1,2].map(i=>(b.lo[i]+b.hi[i])/2),cam=new THREE.PerspectiveCamera(22,w/h,.1,80),ins=this.ins;this.ins=null;const cs=Math.abs(Math.cos(az)),sn=Math.abs(Math.sin(az)),R=[0,1,2].map(i=>(b.hi[i]-b.lo[i])/2),rx=R[0]*cs+R[2]*sn,t=Math.tan(11*Math.PI/180),d=pad*Math.max((R[1]+.05)/t,rx/(t*w/h))+(R[0]*sn+R[2]*cs)*.4;this.ins=ins;const T=at?add(c,at):c;cam.position.set(T[0]+Math.sin(az)*Math.cos(el)*d,T[1]+Math.sin(el)*d,T[2]+Math.cos(az)*Math.cos(el)*d);cam.lookAt(...T);cam.updateMatrixWorld();cam.updateProjectionMatrix();cam.userData.d=d;cam.userData.r=Math.hypot(...R);return cam}
  // small lit portrait on a plain ground, as a canvas
  thumb(A,B,w,h,o={}){return this.swap(A,B,()=>this.beauty(w,h,this.shotCam(o.bounds||B.bounds,w,h,o.az??.7,o.el??.12,o.pad??1.1),o))}
