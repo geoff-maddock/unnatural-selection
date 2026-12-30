@@ -34,6 +34,12 @@ Add an entry in `parts.js`, then `npm run shelf` to photograph the shelf again (
 
 Parts that were never animals go in `strange.js`, with a `kind` (`plant`, `furniture`, `instrument` or `kitchen`). The kind gives them their heading in the Parts panel and their notes, and lets the Household mood pick them. Hard and thin pieces such as strings, tines and petals are drawn as solid shapes on top of the skin, each in a color zone: 1 second color, 3 dark, 4 ivory, 5 metal. All of them can be changed in the Color panel. A leg that doesn't reach its full length when standing says so with `reach`. `node tests/strange.cjs [desktop|phone]` tries them with real clicks.
 
+## The views under Shape
+
+`src/views.js` draws the row at the top of Shape and four of its five views: the diagram (`tree`), the list, the flat map and the sizes. The sliders are still in `main.js`. What they do to a creature is in `src/rig.js`, which knows nothing about the page: `refuse` says why a part cannot go somewhere, `put` and `swap` move parts and keep their size, `split` turns a pair into a left and a right (`flip` marks the mirrored one), and `slide` turns a point on the flat map into a place on the host, with snapping. In the diagram, `plan` lays the cards out by where each part really sits, and wide rows are split.
+
+Parts can carry `lock` and `hide`, which are saved and shared. `held` in `genome.js` says whether chance has to leave a part alone, and `keepLocked` carries locked parts over to a new random creature. `veil` in `assemble.js` leaves out what is hidden. Show alone is `only` on the engine and is never saved. `node tests/hide.mjs` checks these without a browser, and `node tests/views.cjs [desktop|phone] [tree|list|map|care]` works through the views by hand.
+
 ## Adding a feature
 
 Update the in-game help in the same change. All of its words are in `src/help.js`: add or extend a page in `GUIDE`, raise `REV` and give the page that number as `since` so returning players see a New mark, and add a tip if there is a new tool. `node tests/help.cjs desktop cover` fails if a tool, a panel heading, a group of parts, a top button or a kind of drawing is not explained, or if the help points at something that is gone.
