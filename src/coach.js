@@ -3,7 +3,7 @@ import {GUIDE,STEPS,TIPS,REV} from './help.js';import {PARTS} from './parts.js';
 export function Help(L){const{$,h,I,ic,store,E}=L,phone=L.phone,card=$('#coach'),ring=$('#ring');
  const S={get G(){return L.G},get sel(){return L.sel},get tool(){return L.tool},get shelf(){return L.shelf},get alive(){return L.alive},get phone(){return phone()},open:t=>L.open(t),choose:id=>L.choose(id??null,true),cat:p=>PARTS[p.type].cat,count:c=>L.G.parts.filter(p=>PARTS[p.type].cat===c).length,first:c=>(L.G.parts.find(p=>PARTS[p.type].cat===c)||{}).id,kept:()=>L.saves.some(s=>s.g.name===L.G.name),changed:k=>was!==null&&look(k)!==was[k]};
  // what each kind of change looks like, so a step can tell that something happened. Parts added meanwhile do not count.
- const KEY={shape:['scale','len','thick','bend','twist','yaw','pitch','roll','lump','s','dir','nodes','fur','type'],color:p=>[p.skin.c1,p.skin.c2,p.skin.c3,p.skin.pat,p.skin.ps,p.claw,p.gum,p.tooth,p.metal,p.iris],skin:p=>p.skin.id,join:p=>p.join};
+ const KEY={shape:['scale','len','thick','bend','twist','yaw','pitch','roll','lump','s','dir','nodes','fur','type'],color:p=>[p.skin.c1,p.skin.c2,p.skin.c3,p.skin.pat,p.skin.ps,p.claw,p.gum,p.tooth,p.metal,p.iris],skin:p=>p.skin.id,spine:['nodes'],join:p=>p.join};
  let was=null,had=null;const look=k=>k==='name'?L.G.name:JSON.stringify(L.G.parts.filter(p=>had.has(p.id)).map(p=>typeof KEY[k]==='function'?KEY[k](p):KEY[k].map(q=>p[q])));
  const mark=()=>{had=new Set(L.G.parts.map(p=>p.id));was={};for(const k of[...Object.keys(KEY),'name'])was[k]=look(k)};
  /* ---- pointing ---- */
@@ -11,6 +11,8 @@ export function Help(L){const{$,h,I,ic,store,E}=L,phone=L.phone,card=$('#coach')
  const find=q=>{const[s,t]=q.split(' >> ');const a=[...document.querySelectorAll(s)];return t?a.find(e=>e.textContent.trim().startsWith(t)):a[0]};
  function point(q){const off=()=>{ring.hidden=true};if(!q||!$('#modal').hidden)return off();
   if(q[0]==='@'){const id=S.first(q.slice(1));const p=id!=null&&E.where(id);if(!p||L.alive)return off();ring.hidden=false;ring.className='spot';ring.style.cssText=`left:${p[0]-38}px;top:${p[1]-38}px;width:76px;height:76px`;spot=q;return}
+  // the brass rings: one frame around the whole row
+  if(q==='#nodes i'){const R=[...document.querySelectorAll(q)].map(e=>e.getBoundingClientRect());if(!R.length)return off();const m=(f,k)=>f(...R.map(r=>r[k])),x=m(Math.min,'left'),y=m(Math.min,'top');ring.hidden=false;ring.className='';ring.style.cssText=`left:${x-9}px;top:${y-9}px;width:${m(Math.max,'right')-x+18}px;height:${m(Math.max,'bottom')-y+18}px`;spot=q;return}
   const e=find(q);if(!e)return off();if(spot!==q&&$('#fly').classList.contains('open')|0||spot!==q){spot=q;e.scrollIntoView({block:'nearest',inline:'nearest'})}
   let r=e.getBoundingClientRect(),x=r.left,y=r.top,X=r.right,Y=r.bottom;const box=e.closest('#fly .in,#rail');if(box){const b=box.getBoundingClientRect();x=Math.max(x,b.left+3);y=Math.max(y,b.top+3);X=Math.min(X,b.right-3);Y=Math.min(Y,b.bottom-3)}if(X-x<8||Y-y<8)return off();ring.hidden=false;ring.className='';ring.style.cssText=`left:${x-4}px;top:${y-4}px;width:${X-x+8}px;height:${Y-y+8}px`}
  const btn=(t,f,c='btn')=>h('button',{class:c,type:'button',onclick:f},t);
