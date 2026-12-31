@@ -21,6 +21,8 @@ A 3D laboratory for building chimeras. Take any body, head, limb, wing, tail or 
 
 | ![Griffin in a crown, a yellow cape, pearls and bird-sized slippers](docs/worn-griffin.jpg) | ![Minotaur in a boater and a jumper, holding a parasol](docs/worn-minotaur.jpg) | ![Chimera in a fez, a ruff, a waistcoat and a red nose](docs/worn-chimera.jpg) |
 | **Griffin**, dressed as Royalty | **Minotaur**, off to the Seaside | **Chimera**, joined the Circus |
+| ![Griffin painted as a night sky with a purple cloud and glowing stars](docs/painted-griffin.jpg) | ![Hydra covered in handprints, a sun and a smile](docs/painted-hydra.jpg) | ![Chimera painted black with a glowing skeleton](docs/painted-chimera.jpg) |
+| **Griffin**, painted as a Night sky | **Hydra**, covered in Finger paints | **Chimera**, painted as a Skeleton |
 
 ## The lab
 
@@ -30,8 +32,8 @@ A 3D laboratory for building chimeras. Take any body, head, limb, wing, tail or 
 | Take parts off the shelf | See how they connect, and move them |
 | ![Four creatures meeting in a ring with a brass fence](docs/lab-pen.jpg) | ![The Video panel beside a close-up of a flytrap creature](docs/lab-video.jpg) |
 | Let them loose together in the Pen | Film them |
-| ![The Wardrobe beside a hippogriff in a bowler, necktie and boots](docs/lab-wardrobe.jpg) | |
-| Dress them, if you like | |
+| ![The Wardrobe beside a hippogriff in a bowler, necktie and boots](docs/lab-wardrobe.jpg) | ![The Paint panel with twenty stamps beside a hippogriff painted with flowers](docs/lab-paint.jpg) |
+| Dress them, if you like | Paint on them, by hand or with a design |
 
 `npm install && npm run build` writes `index.html`, a single file that opens straight from disk. GitHub Pages serves that file from `main`, so build before you commit, and every push to `main` updates the game.
 
@@ -50,6 +52,7 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 | `joins.js` | Fourteen ways to attach things |
 | `organs.js` | Hearts, lungs, a goldfish and the rest, and the bones inside clear flesh |
 | `serums.js` | Mutations: how far a dose travels through the joins, and what grows because of it |
+| `paint.js`, `stamps.js`, `painter.js` | Painting on skin: strokes and how they are laid on, the stamps, and the Paint panel with its ready-made designs |
 | `wear.js`, `clothes.js`, `wardrobe.js` | Clothes: how a body is measured and cloth is cut to it, the pieces and outfits, and the Wardrobe panel |
 | `anim.js`, `fx.js` | Walking, flapping, looking about, flames, drips and sparks |
 | `plates.js`, `gif.js` | Engraving, bestiary page, card, sprite sheet, X-ray, sticker |
@@ -89,6 +92,14 @@ Update the in-game help in the same change. All of its words are in `src/help.js
 `node tests/hands.cjs` and `node tests/hands.cjs phone` play the built page with a mouse and with touch. `node tests/ui.cjs W H out.png 'code'` takes staged screenshots. `node tests/many.mjs` builds many random creatures and looks for broken geometry.
 
 `node tests/film.cjs [desktop|phone] [play|save|undo]` runs every film to its end, saves real files and checks them, and checks that nothing about the creature or the lab has changed afterward.
+
+## Paint
+
+`part.paint` is a list of strokes: the tool, colors, finish and size, and the points it went through. A point is kept as how far along the part it was and how far out, so paint stays put when the part is moved, stretched or bent, and a whole design fits in a link. `Paint` in `paint.js` lays the strokes into a grid of small cubes that only exist where there is paint, each part having its own, so paint never leaks from a wing onto the flank behind it. The shader looks each spot up in that grid (`coat` in `gl.js`), which is why fur, feathers, scales and clear flesh all take paint the same way. Drawing by hand updates only the cubes under the brush. A whole part in one color takes no cubes at all.
+
+To add a stamp, add a line to `stamps.js`. To add a design, add a block to `design` in `painter.js` and its name to `DESIGNS`.
+
+`node tests/paint.cjs [phone]` tries every brush and design by hand, then undo, reshaping, links and saved models.
 
 ## Clothes
 

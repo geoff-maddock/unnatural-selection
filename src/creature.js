@@ -1,11 +1,11 @@
 // Turns worker buffers into three.js meshes on one shared skeleton
 import {dress} from './wear.js';import * as THREE from 'three';
-import {materials,coverGeo,partTexture,U} from './gl.js';
+import {materials,coverGeo,partTexture,showPaint,U} from './gl.js';
 const A3=(a,n)=>new THREE.BufferAttribute(a,n),I3=(a,n)=>new THREE.InstancedBufferAttribute(a,n);
 export class Creature{
  constructor(u=U){this.U=u;this.g=new THREE.Group();this.M=materials(u);this.shells=16;this.parts=[]}
  set(A,B){ // A assembled, B built
-  this.dispose();this.raw=B;this.dressed=this.bare?null:dress(A,B);if(this.dressed){const w=this.dressed,b=B.bounds;B={...B,fur:w.fur||B.fur,cover:w.cover||B.cover,bounds:b&&{lo:b.lo.map((v,i)=>Math.min(v,...w.list.map(q=>q.lo[i]))),hi:b.hi.map((v,i)=>Math.max(v,...w.list.map(q=>q.hi[i])))}}}this.A=A;this.B=B;this.U.uH.value=A.H;if(this.U.uP.value)this.U.uP.value.dispose();this.U.uP.value=partTexture(A);
+  this.dispose();this.raw=B;this.dressed=this.bare?null:dress(A,B);if(this.dressed){const w=this.dressed,b=B.bounds;B={...B,fur:w.fur||B.fur,cover:w.cover||B.cover,bounds:b&&{lo:b.lo.map((v,i)=>Math.min(v,...w.list.map(q=>q.lo[i]))),hi:b.hi.map((v,i)=>Math.max(v,...w.list.map(q=>q.hi[i])))}}}this.A=A;this.B=B;this.U.uH.value=A.H;if(this.U.uP.value)this.U.uP.value.dispose();this.U.uP.value=partTexture(A);showPaint(this.U,this.raw.paint);
   const bones=A.bones.map(b=>{const o=new THREE.Bone();o.matrixAutoUpdate=false;o.matrixWorldAutoUpdate=false;o.matrixWorld.makeTranslation(...b.p);return o});const inv=A.bones.map(b=>new THREE.Matrix4().makeTranslation(-b.p[0],-b.p[1],-b.p[2]));this.sk=new THREE.Skeleton(bones,inv);
   const add=(geo,mat,sh=true)=>{geo.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),20);const m=new THREE.SkinnedMesh(geo,mat);m.frustumCulled=false;m.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1,0),20);m.bindMode='detached';m.bind(this.sk,new THREE.Matrix4());m.castShadow=sh;m.receiveShadow=true;this.g.add(m);this.parts.push(m);return m};
   const s=B.skin,g=new THREE.BufferGeometry();g.setAttribute('position',A3(s.pos,3));g.setAttribute('normal',A3(s.nor,3));g.setAttribute('aFlow',A3(s.flow,3));g.setAttribute('aWho',A3(s.who,2));g.setAttribute('aInfo',A3(s.info,4));g.setAttribute('aZone',A3(s.zone,4));g.setAttribute('skinIndex',A3(s.si,4));g.setAttribute('skinWeight',A3(s.sw,4));g.setIndex(A3(s.idx,1));this.skin=add(g,this.M.skin);this.clear=null;
@@ -23,5 +23,5 @@ export class Creature{
  repaint(A){A.bones=this.A.bones;A.chains=this.A.chains;this.A=A;if(this.U.uP.value)this.U.uP.value.dispose();this.U.uP.value=partTexture(A)}
  dispose(){for(const m of this.parts){this.g.remove(m);m.geometry.dispose()}this.parts=[];this.fur=null;if(this.sk)this.sk.dispose()}
  // for good, not just between edits
- free(){this.dispose();for(const k in this.M)this.M[k].dispose();if(this.U.uP.value)this.U.uP.value.dispose();this.U.uP.value=null}
+ free(){this.dispose();for(const k in this.M)this.M[k].dispose();if(this.U.uP.value)this.U.uP.value.dispose();this.U.uP.value=null;showPaint(this.U,null)}
 }

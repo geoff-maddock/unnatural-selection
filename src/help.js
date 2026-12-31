@@ -6,7 +6,7 @@
 //        "tool/Heading" for a heading in a panel, cat: a group of parts, view: a way of working under Shape, act: a button at the top, style: a kind of drawing.
 // STEPS  the walkthrough. at(s) says what to point at, done(s) whether it has been done. s is the state from coach.js.
 // TIPS   one line the first time a tool is opened.
-export const REV=7;
+export const REV=8;
 
 const tab=(s,t)=>s.tool===t?null:`#rail [data-t=${t}]`;
 export const GUIDE=[
@@ -93,6 +93,17 @@ export const GUIDE=[
   'What the part is made of. Any skin goes on any part: a chrome wolf, a knitted snake.',['Natural','Fur, feathers, scales, hides and shells.'],['Made','Leather, porcelain, chrome, clockwork brass and other things from a workshop.'],['Unnatural','Slime, magma, shadow, night sky and clear flesh.'],
   ['Keep the colors I have','Changes the material and leaves your colors alone.']],
   show:{tool:'skin',sel:'body',at:'#fly .grid',say:'Tap one to cover the chosen part with it.'},covers:['skin/Natural','skin/Made','skin/Unnatural']},
+ {id:'paint',group:'Looks',title:'Paint',tool:'paint',since:8,pics:['stamp:fierce','stamp:flower','stamp:skull','stamp:hand'],text:[
+  'Brushes for painting straight onto the creature. Paint sits on top of its skin and color, and stays put when you move, stretch or bend the part under it.',
+  {mouse:['Paint it','Drag on the creature. Drag beside it to turn it, or press Look around.'],touch:['Paint it','Draw on the creature with a finger. Drag beside it to turn it, or press Look around.']},
+  ['Brushes','Brush, Spray, Spots and Stripes follow your hand. Stamp puts on a face or a picture, and you can drag it into place before you let go. Whole part covers a part in one tap.'],
+  ['Rub out','Takes paint off and leaves the skin alone.'],
+  {mouse:['Size','The slider, or the [ and ] keys.'],touch:['Size','The slider under the brushes.']},
+  ['Finish','Paint is plain, Metal shines, and Glow lights up.'],
+  ['Both sides at once','Copies what you do to the other side. Turn it off to paint one leg of a pair.'],
+  ['Paint it for me','Whole designs, such as a skeleton or a night sky. Each press is a little different, and you can paint over it.'],
+  ['Wash it off','One part at a time, or everything. The young of a painted creature are born clean.']],
+  show:{tool:'paint',at:'#fly .btn.pri',say:'Press this for a whole design, or drag on the creature to paint your own.'},covers:['paint/Brushes','paint/Paint color','paint/Paint it for me','paint/Wash it off']},
  {id:'organs',group:'Looks',title:'Clear flesh and organs',tool:'skin',since:2,pics:['part:in_heart','part:in_brain','part:in_works','part:in_fish'],text:[
   'Clear flesh is a skin, under Unnatural. It shows the bones and organs inside, and has a slider for how clear it is.',['Insides','A shelf in Parts: heart, lungs, brain, clockwork, a goldfish. Most of them move.'],['Move one','Click it through the skin, then drag it, or set its depth in Shape.'],['Glass','The serum clears flesh too, and spreads as it goes.'],'Drawings on paper show clear creatures as solid.'],
   show:{tool:'parts',cat:'organ',at:'#fly .grid',say:'Tap one to put it inside. It shows once the flesh is clear.'},covers:['cat:organ']},
@@ -163,6 +174,7 @@ export const TIPS={
  shape:'Double-click a slider to put it back to normal.',
  color:'Another variety gives a part a new coat and build in one press.',
  skin:'Keep the colors I have changes the material only.',
+ paint:'Let go of a stamp only when it is where you want it. Until then it follows you.',
  element:'Give two joined parts different elements and see what happens between them.',
  serum:'Bolted and soldered joins stop a serum. Use them to keep it in one part.',
  join:'You can change every join on the creature at once.',
