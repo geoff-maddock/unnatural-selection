@@ -7,7 +7,7 @@ export function blank(body='barrel',seed=1){const G={v:1,seed,name:'',next:1,par
 export function make(G,type,o={}){const d=PARTS[type];const id=G.next++;return{id,type,parent:-1,s:.5,dir:[0,1,0],scale:1,len:1,thick:1,bend:0,twist:0,yaw:0,pitch:0,roll:0,mirror:!!d.mirror,role:d.role,skin:cl(d.skin),iris:d.iris,el:null,ea:.6,join:'grown',lump:0,seed:(G.seed*31+id*17)%9973+1,...(d.def||{}),...cl(o)}}
 export const part=(G,id)=>G.parts.find(p=>p.id===id);
 export const kidsOf=(G,id)=>G.parts.filter(p=>p.parent===id);
-export function remove(G,id){const kill=new Set([id]);let ch=true;while(ch){ch=false;for(const p of G.parts)if(!kill.has(p.id)&&kill.has(p.parent)){kill.add(p.id);ch=true}}G.parts=G.parts.filter(p=>!kill.has(p.id));if(G.serums)G.serums=G.serums.filter(s=>!kill.has(s.at))}
+export function remove(G,id){const kill=new Set([id]);let ch=true;while(ch){ch=false;for(const p of G.parts)if(!kill.has(p.id)&&kill.has(p.parent)){kill.add(p.id);ch=true}}G.parts=G.parts.filter(p=>!kill.has(p.id));if(G.wear){G.wear=G.wear.filter(w=>w.at==null||!kill.has(w.at));if(!G.wear.length){delete G.wear;delete G.wearOff}}if(G.serums)G.serums=G.serums.filter(s=>!kill.has(s.at))}
 // a locked part is left alone by chance, and so is what sits on it. A locked body holds only itself, or nothing could ever change
 export const held=(G,p)=>{for(let q=p,i=0;q&&i<99;q=part(G,q.parent),i++)if(q.lock&&(q===p||PARTS[q.type].cat!=='body'))return true;return false};
 export const holds=(G,p)=>held(G,p)||kidsOf(G,p.id).some(k=>holds(G,k));
