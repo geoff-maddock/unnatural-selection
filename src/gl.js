@@ -1,7 +1,7 @@
 // Shaders: every skin, pattern and element, shared by the body, the fur, the feathers and the wings
 import * as THREE from 'three';
 import {SKINS,PAT,ELS} from './skins.js';import {hard} from './coats.js';
-export const U={uN:{value:null},uP:{value:null},uT:{value:0},uH:{value:0},uSel:{value:-1},uHov:{value:-1},uMode:{value:0},uGaze:{value:new THREE.Vector3()},uWind:{value:new THREE.Vector3()},uFade:{value:0},uFur:{value:1}};
+export const U={uN:{value:null},uP:{value:null},uT:{value:0},uH:{value:0},uSel:{value:-1},uHov:{value:-1},uMode:{value:0},uGaze:{value:new THREE.Vector3()},uWind:{value:new THREE.Vector3()},uFade:{value:0},uFur:{value:1},uRaw:{value:new THREE.Vector2(9,0)}};
 const COMMON=/*glsl*/`
 precision highp sampler3D;
 uniform sampler3D uN;uniform sampler2D uP;uniform float uT,uH,uSel,uHov;uniform int uMode;
@@ -133,7 +133,7 @@ vec3 bumpN(vec3 N,vec3 vp,vec2 dh,float fd){vec3 sx=dFdx(vp),sy=dFdy(vp),r1=cros
 const GB=/*glsl*/`if(uMode==1){gl_FragColor=vec4(normal*.5+.5,1.);}else if(uMode==2){gl_FragColor=vec4(pow(S0.c,vec3(.4545)),(floor(vWho.x)+1.)/255.);}else if(uMode==3){float dd=clamp((vViewPosition.z-uDn.x)/(uDn.y-uDn.x),0.,1.);gl_FragColor=vec4(dd,S0.m,clamp(dot(S0.e,vec3(.33)),0.,1.),1.);}`;
 U.uDn={value:new THREE.Vector2(1,12)};
 const VH=/*glsl*/`attribute vec3 aFlow;attribute vec2 aWho;attribute vec4 aInfo;attribute vec4 aZone;flat varying vec2 vWho;varying vec3 vP;varying vec3 vRN;varying vec4 vInfo;varying vec4 vZone;varying vec3 vFl;uniform float uH;`;
-const FH=COMMON+`flat varying vec2 vWho;varying vec3 vP;varying vec3 vRN;varying vec4 vInfo;varying vec4 vZone;varying vec3 vFl;uniform vec2 uDn;\n`;
+const FH=COMMON+`flat varying vec2 vWho;varying vec3 vP;varying vec3 vRN;varying vec4 vInfo;varying vec4 vZone;varying vec3 vFl;uniform vec2 uDn,uRaw;\n`;
 const SURF=/*glsl*/`int id=int(vWho.x+.5);vec3 rn=normalize(vRN);Su S0=surf(id,vP,rn,vZone,vInfo.w,vInfo.z,vInfo.y);
  if(vInfo.x>.01&&abs(vWho.x-vWho.y)>.5){float k=vInfo.x;k=smoothstep(.0,1.,k+(nz(vP*30.).r-.5)*.5*k*2.);Su S1=surf(int(vWho.y+.5),vP,rn,vZone,vInfo.w,vInfo.z,vInfo.y);S0.c=mix(S0.c,S1.c,k);S0.r=mix(S0.r,S1.r,k);S0.m=mix(S0.m,S1.m,k);S0.cc=mix(S0.cc,S1.cc,k);S0.e=mix(S0.e,S1.e,k);S0.tr=mix(S0.tr,S1.tr,k);}
  float sore=pt(id,4).x*max(vZone.w,0.);if(vZone.w>.3){sore=max(sore,pt(int(vWho.y+.5),4).x*vZone.w);}S0.c=mix(S0.c,S0.c*vec3(.75,.25,.24)+vec3(.08,.0,.0),sore*.75*(1.-S0.m));
@@ -152,7 +152,10 @@ export const ownU=()=>({...U,uP:{value:null},uH:{value:0},uSel:{value:-1},uHov:{
 const patch=(mat,{vh='',vb='',vn='',fh='',pre='',col='',nor='',post='',key})=>{const u=CU;mat.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
  s.vertexShader=VH+vh+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>\n${vn}`).replace('#include <begin_vertex>',`#include <begin_vertex>\nvP=position-vec3(0.,uH,0.);vRN=normal;vWho=aWho;vInfo=aInfo;vZone=aZone;vFl=aFlow;\n${vb}`);
  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+FH+fh)
-  .replace('#include <map_fragment>',`${pre||SURF}\n${col}\ndiffuseColor.rgb=S0.c;`)
+  .replace('#include <map_fragment>',`${pre||SURF}\n${col}
+ // bare clay above the line, its own coat below it, and a bright edge between
+ if(uRaw.y>0.){float ry=vP.y-uRaw.x+(nz(vP*5.).r-.5)*.22,rk=uRaw.y*smoothstep(-.02,.02,ry);float rg=nz(vP*26.).r;S0.c=mix(S0.c,vec3(.5,.41,.33)*(.78+.4*rg),rk);S0.m*=1.-rk;S0.r=mix(S0.r,.82,rk);S0.cc*=1.-rk;S0.tr*=1.-rk;S0.e=S0.e*(1.-rk)+vec3(1.6,.95,.4)*exp(-ry*ry*900.)*uRaw.y;}
+diffuseColor.rgb=S0.c;`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=S0.r;').replace('#include <metalnessmap_fragment>','float metalnessFactor=S0.m;')
   .replace('#include <normal_fragment_maps>',nor)
   .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=S0.e;')

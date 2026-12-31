@@ -6,7 +6,7 @@
 //        "tool/Heading" for a heading in a panel, cat: a group of parts, view: a way of working under Shape, act: a button at the top, style: a kind of drawing.
 // STEPS  the walkthrough. at(s) says what to point at, done(s) whether it has been done. s is the state from coach.js.
 // TIPS   one line the first time a tool is opened.
-export const REV=4;
+export const REV=5;
 
 const tab=(s,t)=>s.tool===t?null:`#rail [data-t=${t}]`;
 export const GUIDE=[
@@ -110,7 +110,7 @@ export const GUIDE=[
   'What the lab makes of your creature: its habits, its character and its voice, all worked out from its parts.',['Hear its voice','Heads, size and material all change it.'],['Orders','Clients who want something particular. Each lists what it needs, and ticks things off as you build.']],
   show:{tool:'notes',at:'#fly .ord',say:'Build what an order asks for, then deliver it from here.'},covers:['notes/Character','notes/Reactions','notes/Orders']},
  {id:'cabinet',group:'Keeping and sharing',title:'The Cabinet',tool:'cabinet',since:1,pics:['icon:cabinet'],text:[
-  'Keep stores the creature on the table in this browser, under its name. Clearing the browser\u2019s data clears the Cabinet, so copy a link for anything you would miss.',['Changed a kept creature?','Save over puts the new version in place of the old one. Keep as new leaves the old one alone and stores this one beside it with a number after its name. You can rename it at the top of the screen first if you like.'],['Specimens','The creatures that come with the lab. Open one and change it as much as you like. The original stays.']],
+  'Keep stores the creature on the table in this browser, under its name. Clearing the browser\u2019s data clears the Cabinet, so copy a link for anything you would miss.',['Changed a kept creature?','Save over puts the new version in place of the old one. Keep as new leaves the old one alone and stores this one beside it with a number after its name. You can rename it at the top of the screen first if you like.'],['Specimens','The creatures that come with the lab. Open one and change it as much as you like. The original stays.'],['Make a video','Opens the Video tool with this creature.']],
   show:{tool:'cabinet',at:'#fly .btn.pri',say:'This keeps the creature that is on the table.'},covers:['cabinet/Specimens']},
  {id:'share',group:'Keeping and sharing',title:'Sending one to somebody',tool:'cabinet',since:3,pics:['icon:cabinet'],text:[
   ['Copy link','Makes a web address that holds the whole creature. Whoever opens it gets their own copy to change.'],['Copy code','The same thing without the address. Paste either one into the box and press Open code.'],'Nothing is uploaded. The creature is in the link itself.'],
@@ -121,6 +121,9 @@ export const GUIDE=[
  {id:'plates',group:'Keeping and sharing',title:'On paper',tool:'plates',since:1,pics:['icon:plates'],text:[
   'Flat pictures, drawn from the angle you left the creature at, so turn the table first.',['Engraved plate','A field guide page with labels, inked or hand tinted.'],['Bestiary page','Gold leaf and gouache.'],['Trading card','Stats and moves from its parts.'],['Pixel sprite','A walk cycle from three sides, as a sheet or a GIF.'],['X-ray','What is holding it up.'],['Sticker','Inked and cut out, with a clear background.']],
   show:{at:'#rail [data-t=plates]',say:'Opens the drawings. Six kinds, each one saves as an image.'},covers:['style:Engraved plate','style:Bestiary page','style:Trading card','style:Pixel sprite','style:X-ray','style:Sticker']},
+ {id:'video',group:'Keeping and sharing',title:'Videos',tool:'video',since:5,pics:['icon:video'],text:[
+  'Films your creature by itself. Pick a film and it plays straight away, just as it will be saved.',['Portrait','One slow turn that loops without a seam.'],['Assembly','It is built from nothing, part by part.'],['It lives','The switch is thrown and it takes its first steps.'],['Mutation','A serum takes hold. The creature on your table is left as it was.'],['A day in the Pen','Morning to night with three others.'],['Field report','A nature film with captions.'],['Frame','Tall for phones, square for feeds, wide for screens.'],['File','MP4 plays nearly everywhere. WebM is smaller. GIF is silent and small, for places that do not take video. Your browser may not offer all three.'],['Extras and background','Turn the sound, name card and lab name on or off. A plain background is easy to cut out when you edit.'],'Make the video draws every frame at full quality, so it can take longer than the film lasts. Keep this page open until it is done. Nothing is uploaded.'],
+  show:{tool:'video',at:'#fly .films',say:'Choose a film here. It starts playing straight away.'},covers:['video/Serum','video/Frame','video/File','video/Extras','video/Background']},
  {id:'settings',group:'Keeping and sharing',title:'Settings and this guide',since:3,pics:['icon:gear'],text:[
   'The cog at the top holds the walkthrough, this guide, tips, the welcome and sound.',['Tips','One line the first time you open each tool.'],['New','A mark on anything added since you were last here. It goes away once you have looked.']],
   show:{at:'#acts [aria-label=Settings]',say:'Come back here whenever you want the walkthrough or the guide.'},covers:['act:Sound','act:Settings']},
@@ -155,4 +158,5 @@ export const TIPS={
  notes:'Orders tick off what they need while you build.',
  cabinet:'Copy link sends the whole creature to somebody else.',
  pen:'Click the ground to throw them something.',
+ video:'Pick one that suits it chooses a film from what your creature is made of.',
 };
