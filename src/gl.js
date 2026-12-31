@@ -1,7 +1,7 @@
 // Shaders: every skin, pattern and element, shared by the body, the fur, the feathers and the wings
 import * as THREE from 'three';
 import {SKINS,PAT,ELS} from './skins.js';import {hard} from './coats.js';
-export const U={uN:{value:null},uP:{value:null},uT:{value:0},uH:{value:0},uSel:{value:-1},uHov:{value:-1},uMode:{value:0},uGaze:{value:new THREE.Vector3()},uWind:{value:new THREE.Vector3()},uFade:{value:0},uFur:{value:1},uRaw:{value:new THREE.Vector2(9,0)}};
+export const U={uN:{value:null},uP:{value:null},uT:{value:0},uH:{value:0},uSel:{value:-1},uHov:{value:-1},uMode:{value:0},uGaze:{value:new THREE.Vector3()},uWind:{value:new THREE.Vector3()},uWsel:{value:-1},uFade:{value:0},uFur:{value:1},uRaw:{value:new THREE.Vector2(9,0)}};
 const COMMON=/*glsl*/`
 precision highp sampler3D;
 uniform sampler3D uN;uniform sampler2D uP;uniform float uT,uH,uSel,uHov;uniform int uMode;
@@ -220,6 +220,35 @@ export function materials(u=U){CU=u;const M={};
  M.fit=new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,vertexColors:true,clearcoat:1});M.fit.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader='attribute vec3 aMat;varying vec3 vM3;varying vec3 vP;uniform float uH;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvM3=aMat;vP=position-vec3(0.,uH,0.);');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+COMMON+'varying vec3 vM3;varying vec3 vP;uniform vec2 uDn;\nfloat hf(vec3 p){int k=int(vM3.z+.5);if(k==1)return nz(p*40.).r*1.2;if(k==2)return nz(p*85.).b*.7+nz(p*20.).r*.8;if(k==3)return weave(p,430.)*1.1;if(k==4)return nz(p*vec3(60.,20.,60.)).r*2.;if(k==5)return nz(p*8.+uT*.2).r*2.;return 0.;}')
   .replace('#include <color_fragment>','#include <color_fragment>\nint fk=int(vM3.z+.5);Su S0;S0.c=diffuseColor.rgb;if(fk==1)S0.c=mix(S0.c,vec3(.32,.14,.05),smoothstep(.45,.65,fb(vP*9.)));if(fk==2)S0.c*=.6+.7*nz(vP*30.).r;if(fk==3)S0.c*=.7+.4*weave(vP,430.)-.25*smoothstep(.5,.7,fb(vP*7.));if(fk==4)S0.c*=.5+nz(vP*30.).r;if(fk==5)S0.c+=vec3(.1,.16,0.)*nz(vP*9.).r;S0.e=vec3(0);S0.m=vM3.y;vec4 vWho=vec4(200.);diffuseColor.rgb=S0.c;')
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=vM3.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vM3.y;').replace('#include <normal_fragment_maps>','{vec3 dx=dFdx(vP),dy=dFdy(vP);float h0=hf(vP);normal=bumpN(normal,-vViewPosition,vec2(hf(vP+dx)-h0,hf(vP+dy)-h0)*.004,faceDirection);}').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat=fk==5?1.:0.;').replace('#include <dithering_fragment>','#include <dithering_fragment>\n'+GB)};M.fit.customProgramCacheKey=()=>'fit';
+ // clothes: every weave and pattern in one material, and a clear one for lenses
+ const cl=s=>{Object.assign(s.uniforms,u);s.vertexShader='attribute vec4 aC2;attribute vec2 aUv;attribute vec4 aMat;attribute float aPc;varying vec4 vC2;varying vec2 vUv2;varying vec4 vM4;varying float vPc;varying vec3 vP;uniform float uH;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvC2=aC2;vUv2=aUv;vM4=aMat;vPc=aPc;vP=position-vec3(0.,uH,0.);');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+COMMON+/*glsl*/`varying vec4 vC2;varying vec2 vUv2;varying vec4 vM4;varying float vPc;varying vec3 vP;uniform vec2 uDn;uniform float uWsel;
+   float cw(float x,float w){return clamp(1.-w*1.4,0.,1.)*x;}
+   float hc(vec2 q,vec3 p,int k,float w){
+    if(k==0)return cw(sin(q.x*1700.)*sin(q.y*1700.)*.5,w*1700./3.)+nz(p*9.).r*1.2;
+    if(k==1){vec2 c=q*vec2(118.,140.);float s=abs(fract(c.x)-.5)*2.;float f=fract(c.y+s*.55);return cw((1.-pow(abs(s-.5)*2.,2.))*sin(f*3.1416)*2.4,w*140.)+nz(p*30.).r*.6;}
+    if(k==2)return cw(sin((q.x+q.y)*900.)*sin((q.x-q.y)*900.),w*900./3.)*.8+nz(p*90.).r*1.1;
+    if(k==3)return nz(p*vec3(8.,5.,8.)).r*.5;
+    if(k==4)return nz(p*62.).b*.9+nz(p*15.).r*.8;
+    if(k==5)return nz(p*110.).r*1.1+nz(p*30.).r*.6;
+    if(k==6){float a=fract(q.y*70.);return cw(sin(a*3.1416)*1.7+.5*sin(q.x*520.+floor(q.y*70.)*3.14),w*90.);}
+    if(k==7)return nz(p*30.).r*.12;if(k==9)return nz(p*60.).r*.8;return 0.;}
+   vec3 pat(vec2 q,vec3 a,vec3 b,int k,float w){float e=max(w,.0004);vec2 c=q/.06;w/=.06;float s=0.;
+    if(k==1)s=smoothstep(-w,w,abs(fract(c.x)-.5)-.25);
+    if(k==2)s=smoothstep(-w,w,abs(fract(c.y)-.5)-.25);
+    if(k==3){vec2 f=step(.5,fract(c));s=abs(f.x-f.y);}
+    if(k==4){vec2 g=c*1.1;g.x+=.5*mod(floor(g.y),2.);s=1.-smoothstep(.25-w,.25+w,length(fract(g)-.5));}
+    if(k==5){vec2 g=c*vec2(.8,.5);vec2 f=abs(fract(g)-.5);s=1.-smoothstep(.36-w,.36+w,f.x+f.y);vec2 z=fract(g+.5)-.5;float l=min(abs(abs(z.x)-abs(z.y)),1.);l=abs(fract(g.x-g.y)-.5);float l2=abs(fract(g.x+g.y)-.5);vec3 r=mix(a,b,s);return mix(r,mix(vec3(1.),a,.25),(1.-smoothstep(.012,.012+w*1.5,min(l,l2)))*.75);}
+    if(k==6){vec2 f=fract(c*.7);float x=step(.62,f.x),y=step(.62,f.y),t=step(.27,f.x)*step(f.x,.33),v=step(.27,f.y)*step(f.y,.33);vec3 r=mix(a,b,(x+y)*.42);return mix(r,mix(vec3(.9,.75,.3),b,.2),max(t,v)*.6);}
+    return mix(a,b,s);}`)
+  .replace('#include <color_fragment>',/*glsl*/`#include <color_fragment>
+   int ck=int(vM4.z+.5);float fw=max(length(dFdx(vUv2)),length(dFdy(vUv2)));Su S0;S0.c=pat(vUv2/vC2.w,diffuseColor.rgb,vC2.rgb,int(vM4.w+.5),fw/vC2.w);
+   if(ck==2){vec4 z=nz(vP*150.);S0.c*=.8+.4*z.r;S0.c=mix(S0.c,vec3(.75,.62,.45),smoothstep(.62,.7,z.a)*.35);}
+   if(ck==1)S0.c*=.82+.3*nz(vP*70.).r;if(ck==4)S0.c*=.72+.5*nz(vP*14.).r;if(ck==5)S0.c*=.88+.22*nz(vP*50.).r;if(ck==6)S0.c*=.78+.4*nz(vec3(floor(vUv2.y*70.)*3.,vUv2.x*40.,1.)).r;if(ck==0)S0.c*=.92+.14*nz(vP*20.).r;
+   {float rm=pow(1.-min(1.,abs(dot(normalize(vNormal),normalize(vViewPosition)))),2.5);if(ck==9)S0.c=S0.c*.72+(S0.c*1.5+.05)*rm;else if(ck==1||ck==5||ck==2)S0.c+=(S0.c*.6+.04)*rm*.6;}
+   S0.e=ck==11?S0.c*2.6:vec3(0.);if(abs(vPc-uWsel)<.25&&uMode==0)S0.e+=vec3(.16,.11,.03)*(.6+.4*sin(uT*5.));S0.m=vM4.y;vec4 vWho=vec4(200.+mod(vPc,50.));diffuseColor.rgb=S0.c;`)
+  .replace('#include <roughnessmap_fragment>','float roughnessFactor=vM4.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vM4.y;').replace('#include <normal_fragment_maps>','{vec3 dx=dFdx(vP),dy=dFdy(vP);vec2 qx=dFdx(vUv2),qy=dFdy(vUv2);float h0=hc(vUv2,vP,ck,fw);normal=bumpN(normal,-vViewPosition,vec2(hc(vUv2+qx,vP+dx,ck,fw)-h0,hc(vUv2+qy,vP+dy,ck,fw)-h0)*(ck==1?.0028:ck==6?.0022:.0016),faceDirection);}').replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=S0.e;').replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat=ck==8?1.:ck==4?.25:0.;material.clearcoatRoughness=ck==4?.35:.06;').replace('#include <opaque_fragment>','#include <opaque_fragment>\nif(ck!=11)gl_FragColor.rgb=min(gl_FragColor.rgb,vec3(3.));').replace('#include <dithering_fragment>','#include <dithering_fragment>\n'+GB)};
+ M.wear=new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,vertexColors:true,clearcoat:1});M.wear.onBeforeCompile=cl;M.wear.customProgramCacheKey=()=>'wear';
+ M.lens=new THREE.MeshPhysicalMaterial({side:THREE.DoubleSide,vertexColors:true,transparent:true,opacity:1,roughness:.03,clearcoat:1,clearcoatRoughness:.02,depthWrite:false});M.lens.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.fragmentShader='uniform int uMode;\n'+s.fragmentShader.replace('void main() {','void main() {if(uMode>0)discard;').replace('#include <color_fragment>','#include <color_fragment>\nfloat lum=dot(diffuseColor.rgb,vec3(.33));diffuseColor.a=lum<.12?.9:.08;').replace('#include <opaque_fragment>','#include <opaque_fragment>\ngl_FragColor.rgb=min(gl_FragColor.rgb,vec3(1.6));')};M.lens.customProgramCacheKey=()=>'lens';
  for(const k in M)M[k].envMapIntensity=1;CU=U;return M}
 /* small shapes for the coverings */
 export function coverGeo(kind){const p=[],n=[],uv=[],ix=[];const blade=(W,NX,NY,sh,cup,tipz)=>{for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const u=i/NX,v=j/NY,x=(u*2-1),w=sh(v);p.push(x*w*W,v,cup*(1-x*x)+tipz*v*v);n.push(x*.55,-.1,1);uv.push(u,v)}for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*(NX+1)+i;ix.push(a,a+1,a+NX+1,a+1,a+NX+2,a+NX+1)}};
