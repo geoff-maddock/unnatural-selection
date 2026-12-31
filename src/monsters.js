@@ -1,0 +1,51 @@
+// Monsters out of old stories, and a few that should have been. Built from the same shelf as everything else.
+// Each is [name, a line about it, how to build it, 'monster']. mk and S come from genome.js.
+export const monsters=(mk,S)=>{const m=(name,note,seed,f)=>[name,note,()=>mk(name,seed,f),'monster'];return{
+ dragon:m('Dragon','Sleeps on money. Wakes when you count it',101,x=>{const s=S('scute','#7a1a16','#2a0a0c','#e0a048','counter');const b=x.body('barrel',{len:1.2,thick:1.2,skin:s});
+  const h=x.add('crochead',{skin:s,scale:1.12,len:1.05,bare:true,el:'fire',ea:.2});x.on(h,'eye_ember',.66,[1,.62,.1],{scale:1.1});x.on(h,'horn_goat',.5,[.55,1,-.1],{scale:1.25});x.on(h,'horn_goat',.3,[.7,.8,-.2],{scale:.7});
+  for(let i=0;i<2;i++)x.add('leg_paw',{skin:s,thick:1.25,scale:1.05});x.add('wing_bat',{scale:1.75,skin:S('hide','#8a2418','#2a0a0c','#e08a3a','veins')});x.add('tail_lizard',{skin:s,len:1.35,thick:1.15,bend:.3});x.add('sail',{scale:.7,skin:s})}),
+ hydra:m('Hydra','Take one away and see what happens. Then stop taking them away',102,x=>{const s=S('beads','#2f6a4a','#0e2a24','#c8d88a','blotch');const b=x.body('barrel',{len:.95,thick:1.35,skin:s});
+  for(const[a,d,l,k]of[[1,[0,.5,1],1.5,1],[.94,[.8,.55,.7],1.3,.86],[.94,[-.8,.55,.7],1.4,.86],[.84,[.55,1,.2],1.65,.78],[.84,[-.55,1,.2],1.5,.78]])x.on(b,'snakehead',a,d,{skin:s,len:l,scale:1.05*k,mirror:false,iris:'#e8c030'});
+  for(let i=0;i<2;i++)x.add('leg_paw',{skin:s,thick:1.3,len:.8});x.add('tail_lizard',{skin:s,len:1.3,thick:1.2});x.add('plates',{scale:.7,skin:s})}),
+ cerberus:m('Cerberus','Three heads, one bowl, no agreement',103,x=>{const f=S('fur','#1e1a1c','#0a0809','#6a3a2a','counter');const b=x.body('bull',{skin:f,scale:.95});
+  for(const[d,k]of[[[0,.35,1],1],[[.85,.3,.7],.9],[[-.85,.3,.7],.9]]){const h=x.on(b,'wolfhead',.97,d,{skin:f,scale:1.1*k,mirror:false,bare:true});x.on(h,'eye_ember',.64,[.8,.6,.35],{scale:.95});x.on(h,'ear_wolf',.42,[.6,1,-.1],{skin:f})}
+  for(let i=0;i<2;i++)x.add('leg_paw',{skin:f,thick:1.25,len:.95});x.add('tail_snake',{join:'stitched',scale:.9});x.add('mane',{scale:1.05,skin:S('shag','#171315','#050405','#5a2a1c')},{parent:b.id,s:.8,dir:[0,1,.1]})}),
+ griffin:m('Griffin','Guards gold it has no use for',104,x=>{const f=S('fur','#c89a4a','#7a5020','#f0dca8','counter'),q=S('feather','#e8d8b0','#8a6030','#fff4d8','gradient');const b=x.body('barrel',{skin:f,thick:1.15,len:1.05});
+  x.add('eaglehead',{skin:q,scale:1.25,len:1.1,join:'budded'});x.add('leg_bird',{len:1.25,thick:1.35,join:'budded'});x.on(b,'leg_paw',.12,[1,-.45,0],{skin:f,scale:1.05});x.add('wing_feather',{scale:1.5,skin:S('feather','#a87838','#5a3818','#f0d898','bands')});x.add('tail_tassel',{len:1.15,skin:f})}),
+ manticore:m('Manticore','Asks a polite question first',105,x=>{const f=S('fur','#a8341c','#4a120c','#e88a4a','gradient');const b=x.body('barrel',{skin:f,thick:1.15});
+  const h=x.add('manhead',{scale:1.25,len:.75,skin:S('hide','#b8785a','#6a3424','#e0a888')});x.on(h,'mane',.3,[0,1,0],{scale:1.05,skin:S('shag','#5a160e','#1e0806','#b8441c')});x.on(h,'horn_goat',.72,[.4,1,.2],{scale:.55});
+  for(let i=0;i<2;i++)x.add('leg_paw',{skin:f,thick:1.12});x.add('wing_bat',{scale:1.2,skin:S('hide','#3a1014','#120507','#a8341c')});x.add('tail_scorpion',{scale:1.25,len:1.15,skin:S('chitin','#3a0c0a','#120404','#c85a2a')})}),
+ minotaur:m('Minotaur','Knows the way out. Will not say',106,x=>{const f=S('shag','#4a2e1e','#1a0f0a','#8a5a38'),k=S('hide','#8a5a40','#4a2a1c','#b8846a');const b=x.body('upright',{skin:k,thick:1.35,scale:1.08});
+  const h=x.add('goathead',{skin:f,scale:1.15,len:.6,thick:1.35,bare:true});x.on(h,'eye_beast',.66,[1,.45,.2],{iris:'#e84020',scale:1.25});x.on(h,'horn_bull',.5,[.8,1,0],{scale:1.75});x.on(h,'ear_leaf',.44,[1,.45,-.1],{skin:f});
+  x.add('leg_cloven',{skin:f,thick:1.5,len:.95});x.add('arm_man',{skin:k,thick:1.65,len:1.1,scale:1.1});x.add('tail_tassel',{skin:f,len:.7})}),
+ cockatrice:m('Cockatrice','Do not look at it. Do not let it look at you either',107,x=>{const f=S('feather','#2a5a4a','#101f2a','#d8a83a','tip');const b=x.body('bird',{skin:f,scale:1.05});
+  const h=x.add('ravenhead',{skin:S('feather','#d8b048','#8a4a1c','#f4e4a0'),scale:1.2,len:1.25,bare:true});x.on(h,'eye_slit',.62,[1,.4,.1],{iris:'#e83a1c',scale:1.15});x.on(h,'crest_coral',.55,[0,1,.05],{scale:.75,skin:S('wetskin','#c01c20','#6a0a10','#f05a4a')});
+  x.add('leg_bird',{thick:1.2,len:1.05});x.add('wing_bat',{scale:1.05,skin:S('hide','#3a6a4a','#14281e','#d8a83a')});x.add('tail_snake',{len:1.2,scale:1.05,join:'grown'})}),
+ phoenix:m('Phoenix','On its ninth life and its fortieth nest',108,x=>{const f=S('feather','#d8481a','#7a1410','#ffc040','gradient');const b=x.body('bird',{skin:f,el:'fire',ea:.32});
+  const h=x.add('eaglehead',{skin:S('feather','#f0902a','#b8301a','#ffe080','tip'),len:1.5,scale:1.05,iris:'#fff0a0'});x.on(h,'quillcrest',.45,[0,1,-.1],{scale:.8,skin:f});x.add('leg_bird',{skin:S('beads','#e0a030','#7a3a10','#ffe090')});
+  x.add('wing_feather',{scale:1.7,skin:S('feather','#e8601a','#8a1410','#ffd050','bands'),el:'fire',ea:.3});x.add('tail_peacock',{scale:1.15,skin:S('feather','#e8701a','#a01c10','#ffd860')})}),
+ dreamer:m('The Dreamer Below','Turns over in its sleep once an age. Tonight it itches',109,x=>{const s=S('wetskin','#3a6a5a','#142c30','#a8c890','blotch');const b=x.body('upright',{skin:s,thick:1.5,scale:1.05});
+  const h=x.add('octohead',{skin:s,scale:1.35,bare:true});x.on(h,'eye_ember',.6,[.9,.35,.6],{scale:1.05,iris:'#e8b020'});x.on(h,'eye_ember',.72,[.55,.8,.6],{scale:.6});for(const d of[[.25,-.5,1],[.7,-.5,.8]])x.on(h,'tentacle',.62,d,{skin:s,scale:.5,len:.9,role:'hang'});
+  x.add('wing_bat',{scale:1.35,skin:S('hide','#2a4a48','#0c1c20','#6a9a80','veins')});x.add('arm_claw',{skin:s,thick:1.4,len:1.1,scale:1.1});x.add('leg_frog',{skin:s,thick:1.3});x.on(b,'tentacle',.08,[1,-.3,-.7],{skin:s,scale:.85})}),
+ gazer:m('Gazer','Has seen you already. Has seen everybody',110,x=>{const s=S('scute','#6a3a5a','#2a1430','#d89ab0','blotch');const b=x.body('egg',{skin:s,scale:1.2,thick:1.35,len:.8});
+  x.on(b,'eye_beast',.66,[0,.3,1],{scale:4.2,mirror:false,iris:'#c83a1c'});x.on(b,'grin',.3,[0,-.1,1],{scale:1.7,mirror:false});for(const[a,d,k]of[[.95,[.3,1,.3],1.1],[.88,[.75,.7,.2],1],[.8,[1,.5,-.2],.95],[.92,[.35,.8,-.6],1.05]])x.on(b,'eye_stalk',a,d,{skin:s,scale:k,len:1.35});
+  x.on(b,'tentacle',.1,[.8,-.6,.4],{skin:s,scale:.8,len:.8});x.on(b,'tentacle',.1,[.8,-.6,-.6],{skin:s,scale:.8,len:.8})}),
+ nightmare:m('Nightmare','Arrives at three in the morning. Already saddled',111,x=>{const s=S('hide','#14121a','#050408','#3a2a4a');const b=x.body('barrel',{skin:s,len:1.08,el:'dark',ea:.3});
+  const h=x.add('horsehead',{skin:s,scale:1.1,len:1.1,bare:true});x.on(h,'eye_ember',.62,[1,.4,.1],{scale:1.1});x.on(h,'ear_leaf',.42,[.5,1,0],{skin:s,scale:.8});x.on(h,'horn_uni',.66,[0,1,.35],{scale:1.15,skin:S('bone','#2a1a2a','#0a060c','#a85ac8')});
+  for(const a of[.86,.12])x.on(b,'leg_hoof',a,[1,-.45,0],{skin:s,len:1.12,el:'fire',ea:.42});x.add('tail_fox',{skin:S('shag','#1a0c1e','#050308','#8a2ab8'),len:1.2,el:'dark',ea:.5});}),
+ golem:m('Quarry Golem','Was asked to wait here. Is still waiting',112,x=>{const s=S('stone','#7a766c','#3a3834','#a8a294','speckle');const b=x.body('upright',{skin:s,thick:1.7,scale:1.05,el:'earth',ea:.16});
+  const h=x.add('manhead',{skin:s,scale:1.1,len:.4,thick:1.3,bare:true});x.on(h,'eye_ember',.66,[.5,.3,1],{scale:.65,iris:'#50e0ff'});x.add('arm_man',{skin:s,thick:2.2,len:1.25,scale:1.2,el:'earth',ea:.2});x.add('leg_man',{skin:s,thick:1.9,scale:1.15,len:.9});
+  x.on(b,'crystals',.85,[.6,.7,-.6],{scale:1.15});x.on(b,'mushrooms',.7,[.2,.5,-1],{scale:.8,mirror:false})}),
+ antlered:m('The Antlered One','The wood goes quiet, and then it does not',113,x=>{const f=S('shag','#2e2a26','#0e0c0b','#6a6258');const b=x.body('upright',{skin:f,thick:.92,len:1.25});
+  const h=x.add('skullhead',{scale:1.15,len:1.1,bare:true,skin:S('bone','#d8ccb0','#6a5a40','#f4ecd8')});x.on(h,'eye_ember',.62,[.95,.35,.3],{scale:.85,iris:'#c8f0ff'});x.on(h,'antler',.45,[.5,1,0],{scale:1.7});
+  x.add('mane',{skin:f,scale:1.15},{parent:b.id,s:.88,dir:[0,.5,-1]});x.add('arm_claw',{skin:f,len:1.5,thick:.8});x.add('leg_cloven',{skin:f,len:1.35,thick:.9});x.on(b,'horn_branch',.75,[.7,.6,-.7],{scale:.7})}),
+ fairydragon:m('Fairy Dragon','Steals teaspoons, returns them warm',114,x=>{const s=S('beads','#6a4ac8','#2a1a6a','#f0a8d8','gradient');const b=x.body('egg',{skin:s,scale:.78,len:1.1});
+  const h=x.add('froghead',{skin:s,scale:1.15,len:1.1,bare:true});x.on(h,'eye_beast',.62,[.85,.75,.4],{scale:1.7,iris:'#f0c040'});x.on(h,'antenna',.5,[.4,1,.1],{scale:.9});x.on(h,'horn_goat',.38,[.6,1,-.2],{scale:.45,skin:S('nacre','#f0d8f0','#a87ac8','#ffffff')});
+  x.add('leg_paw',{skin:s,len:.55,thick:1.1});x.add('arm_claw',{skin:s,len:.55,scale:.75});x.add('wing_dragonfly',{scale:1.45,skin:S('dust','#8ad8e8','#6a4ac8','#ffe8ff','stars'),el:'star',ea:.3});x.add('tail_lizard',{skin:s,len:1.25,bend:.6})}),
+ leviathan:m('Leviathan','Charts mark it as an island. Charts are wrong',115,x=>{const s=S('scute','#1e4a6a','#0a1a2c','#a8d0c8','counter');const b=x.body('serpent',{skin:s,len:1.45,thick:1.25});
+  const h=x.add('sharkhead',{skin:s,scale:1.3,len:1,bare:true});x.on(h,'eye_slit',.58,[1,.45,.1],{iris:'#d8f05a',scale:1.1});x.on(h,'tendrils',.85,[.5,-.7,.6],{scale:.9});x.on(h,'wing_fin',.25,[1,.3,-.2],{scale:.8});x.on(b,'fin_dorsal',.62,[0,1,0],{skin:s,scale:1.1});x.on(b,'fin_dorsal',.36,[0,1,0],{skin:s,scale:.8});
+  x.add('flipper',{skin:s,scale:1.25});x.add('tail_fluke',{skin:s,scale:1.2,el:'water',ea:.4})}),
+ oldstump:m('Old Stump','Older than the path. Moves off it at night',116,x=>{const w=S('bark','#5a4430','#2a1c12','#7a8a4a');const b=x.body('upright',{skin:w,thick:1.4,len:1.1,el:'earth',ea:.25});
+  const h=x.add('manhead',{skin:w,scale:1.15,len:.5,bare:true});x.on(h,'eye_ember',.66,[.5,.3,1],{scale:.6,iris:'#c8e84a'});x.on(h,'horn_branch',.75,[.7,1,-.1],{scale:1.7});x.on(h,'tendrils',.9,[0,-.8,.7],{scale:.9,mirror:false,skin:S('moss','#5a7a30','#2a3a18','#a8b860')});
+  x.add('arm_claw',{skin:w,len:1.45,thick:1.15});x.add('leg_root',{scale:1.25});x.on(b,'mushrooms',.75,[1,.4,-.2],{scale:1.1,mirror:false});x.on(b,'wing_fern',.8,[.8,.7,-.6],{scale:.7})}),
+}};

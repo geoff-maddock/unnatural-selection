@@ -16,6 +16,11 @@ A 3D laboratory for building chimeras. Take any body, head, limb, wing, tail or 
 | **Crocaero**, one press of Surprise me | **Hothouse**, a starter | **Anglerling**, one press of Surprise me |
 | ![Chimera: lion, goat and snake with bolted bat wings](docs/chimera.jpg) | ![Vitrine: a goat of clear flesh with its bones and organs showing](docs/vitrine.jpg) | ![Night Trawler seen from the side](docs/night-trawler.jpg) |
 | **Chimera**, the original | **Vitrine**, clear flesh and organs | **Night Trawler**, a starter |
+| ![Hydra: five snake heads on one scaly green body](docs/hydra.jpg) | ![Dragon: red scales, horns and wide bat wings](docs/dragon.jpg) | ![The Dreamer Below: an octopus-headed figure with wings and claws](docs/dreamer.jpg) |
+| **Hydra**, one of sixteen starter monsters | **Dragon**, a starter monster | **The Dreamer Below**, a starter monster |
+
+| ![Griffin in a crown, a yellow cape, pearls and bird-sized slippers](docs/worn-griffin.jpg) | ![Minotaur in a boater and a jumper, holding a parasol](docs/worn-minotaur.jpg) | ![Chimera in a fez, a ruff, a waistcoat and a red nose](docs/worn-chimera.jpg) |
+| **Griffin**, dressed as Royalty | **Minotaur**, off to the Seaside | **Chimera**, joined the Circus |
 
 ## The lab
 
@@ -25,6 +30,8 @@ A 3D laboratory for building chimeras. Take any body, head, limb, wing, tail or 
 | Take parts off the shelf | See how they connect, and move them |
 | ![Four creatures meeting in a ring with a brass fence](docs/lab-pen.jpg) | ![The Video panel beside a close-up of a flytrap creature](docs/lab-video.jpg) |
 | Let them loose together in the Pen | Film them |
+| ![The Wardrobe beside a hippogriff in a bowler, necktie and boots](docs/lab-wardrobe.jpg) | |
+| Dress them, if you like | |
 
 `npm install && npm run build` writes `index.html`, a single file that opens straight from disk. GitHub Pages serves that file from `main`, so build before you commit, and every push to `main` updates the game.
 
@@ -37,11 +44,13 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 | File | What is in it |
 | --- | --- |
 | `parts.js` | The shelf: every part, built from bones, flesh, horn and feathers |
+| `monsters.js` | The starter monsters in the Cabinet, from Dragon to Old Stump |
 | `strange.js` | More of the shelf: the parts that were never animals |
 | `skins.js`, `gl.js` | Skins, patterns, elements, and the shader that paints them |
 | `joins.js` | Fourteen ways to attach things |
 | `organs.js` | Hearts, lungs, a goldfish and the rest, and the bones inside clear flesh |
 | `serums.js` | Mutations: how far a dose travels through the joins, and what grows because of it |
+| `wear.js`, `clothes.js`, `wardrobe.js` | Clothes: how a body is measured and cloth is cut to it, the pieces and outfits, and the Wardrobe panel |
 | `anim.js`, `fx.js` | Walking, flapping, looking about, flames, drips and sparks |
 | `plates.js`, `gif.js` | Engraving, bestiary page, card, sprite sheet, X-ray, sticker |
 | `text.js` | Field notes, traits, orders |
@@ -73,9 +82,19 @@ Update the in-game help in the same change. All of its words are in `src/help.js
 
 `node tests/keep.cjs [phone]` checks keeping, saving over and Keep as new.
 
+`node tests/heads.mjs` builds every starter and checks that each one's eyes sit on its heads, however the necks lean.
+
+`node tests/wear.cjs [phone]` works the Wardrobe and the New button by hand. `node tests/outfits.mjs [1/3]` puts every piece and outfit on every starter and some random creatures (or a share of them, to run several at once).
+
 `node tests/hands.cjs` and `node tests/hands.cjs phone` play the built page with a mouse and with touch. `node tests/ui.cjs W H out.png 'code'` takes staged screenshots. `node tests/many.mjs` builds many random creatures and looks for broken geometry.
 
 `node tests/film.cjs [desktop|phone] [play|save|undo]` runs every film to its end, saves real files and checks them, and checks that nothing about the creature or the lab has changed afterward.
+
+## Clothes
+
+`G.wear` lists what a creature has on, and it is absent until somebody dresses it. Each piece keeps its kind, colors, pattern, size, a small offset, and optionally the part it was put on. `dress` in `wear.js` runs after the skin is finished: it measures the real surface, cuts each piece to fit, hangs loose cloth on bones of its own and flattens the fur underneath. The creature's own skin, traits and codes are never touched.
+
+To add a piece, add a `W(...)` line to `clothes.js`, then run `node tests/bake.mjs wears` for its shelf picture.
 
 ## Videos
 

@@ -18,7 +18,10 @@ function build(G,H,rough,light=rough){
  const go=(p,pi,m,depth)=>{if(A.parts.length>(p.v?170:180)||depth>9)return;const d=PARTS[p.type];if(!d)return;const idx=A.parts.length;let M,n=[0,0,1],pb=0;const P=pi<0?null:A.insts[pi];
   if(P&&d.orient==='in'){// an organ sits between the spine and the skin and is fitted to the room there
    const sf=skinAt(P,p.s,norm(p.dir)),ax=P.ctx.axis,W0=tp(P.M,axAt(ax,p.s)),rm=Math.max(.05,-sample(P.F,W0[0],W0[1],W0[2]))/P.M.s,q=lerp(tip(P.M,W0),tip(P.M,sf.q),clamp(p.depth??d.at[2]));let r=I3();if(P.def.cat!=='head'&&ax.length>1)r=rotTo([0,0,1],norm(sub(axAt(ax,Math.min(1,p.s+.08)),axAt(ax,Math.max(0,p.s-.08)))));if(p.yaw||p.pitch||p.roll)r=mm(r,euler(p.pitch,p.yaw,p.roll));M=tm(P.M,T(r,q,p.scale*rm));let bd=1e9;for(let b=1;b<A.bones.length;b++)if(A.bones[b].part===pi&&!['lid','eye','jaw','finger'].includes(A.bones[b].tag)){const e=len(sub(A.bones[b].p,M.t));if(e<bd){bd=e;pb=b}}if(P.def.cat==='head'){const h=A.heads.find(h=>h.part===pi);if(h)pb=h.head}}
-  else if(P){const dir=norm(p.dir);const{q,g}=skinAt(P,p.s,dir);n=norm(tid(P.M,g));n=norm(lerp(n,dir,d.orient==='out'?.25:.6));
+  else if(P){const dir=norm(p.dir);let{q,g}=skinAt(P,p.s,dir);n=norm(tid(P.M,g));
+   // on a neck that leans to one side, the middle is where the neck is: look for the other half's place on its own side
+   if(m&&Math.abs(axAt(P.ctx.axis,p.s)[0])>.01){const o=skinAt(P,p.s,[-dir[0],dir[1],dir[2]]),l=tip(P.M,o.q),k=norm(tid(P.M,o.g));q=tp(P.M,[-l[0],l[1],l[2]]);n=[-k[0],k[1],k[2]]}
+   n=norm(lerp(n,dir,d.orient==='out'?.25:.6));
    let r;if(d.orient==='out')r=rotTo([0,1,0],n);else if(d.orient==='tail')r=rotTo([0,0,-1],n);else if(d.orient==='mane')r=rotTo([0,1,0],norm(lerp(n,[0,1,0],.5)));else if(d.orient==='head'){let f=norm([n[0],0,n[2]+.62]);if(Math.hypot(n[0],n[2]+.62)<.25)f=[0,0,1];r=ry(Math.atan2(f[0],f[2]))}else r=I3();
    if(p.yaw||p.pitch||p.roll)r=mm(r,d.orient==='out'?mm(euler(p.pitch,0,p.yaw),euler(0,p.roll,0)):euler(p.pitch,p.yaw,p.roll));
    const sc=p.scale,refl=m?[-1,0,0,0,1,0,0,0,1]:I3();const loc=T(mm(refl,r),mv(refl,tip(P.M,q)),sc);M=tm(P.M,loc);n=mtv(r,n);

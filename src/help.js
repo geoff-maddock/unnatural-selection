@@ -6,19 +6,20 @@
 //        "tool/Heading" for a heading in a panel, cat: a group of parts, view: a way of working under Shape, act: a button at the top, style: a kind of drawing.
 // STEPS  the walkthrough. at(s) says what to point at, done(s) whether it has been done. s is the state from coach.js.
 // TIPS   one line the first time a tool is opened.
-export const REV=5;
+export const REV=7;
 
 const tab=(s,t)=>s.tool===t?null:`#rail [data-t=${t}]`;
 export const GUIDE=[
- {id:'around',group:'Start here',title:'Getting around',since:1,pics:['spec:chimera','spec:jackalope','spec:hippogriff'],text:[
+ {id:'around',group:'Start here',title:'Getting around',since:7,pics:['spec:chimera','spec:jackalope','spec:hippogriff'],text:[
   'The creature on the table is made of parts. Choose a part, then pick a tool to change it.',
   {mouse:['Turn the table','Drag anywhere on the background.'],touch:['Turn the table','Drag anywhere on the background with one finger.']},
   {mouse:['Come closer','Scroll.'],touch:['Come closer','Pinch.']},
   ['Choose a part','Click it. A small plate appears beside it, with quick ways to recolor, resize, turn, pair, copy or remove it.'],
   ['Fit in view','The corners button at the top brings the whole creature back into the frame.'],
+  ['Start again','New, at the top, clears the table. Start from scratch with a blank egg, take a surprise, or pick one of the specimens or monsters. It offers to keep the creature you have first.'],
   ['Undo and redo','The arrows at the top go back up to 80 steps, including whole creatures.'],
   ['Throw the switch','Wakes the creature. It walks, looks about and reacts. Click the floor to send it somewhere, or click the creature to give it a poke. Throw it again to go back to work.']],
-  show:{at:'#lever',say:'This wakes the creature. Press it again to go back to the table.'},covers:['act:Undo','act:Redo','act:Fit in view']},
+  show:{at:'#lever',say:'This wakes the creature. Press it again to go back to the table.'},covers:['act:New creature','act:Undo','act:Redo','act:Fit in view']},
  {id:'keys',group:'Start here',title:'Mouse, touch and keys',since:1,pics:[],text:[
   ['1 to 9','Open the first nine tools, top to bottom. 0 opens On paper.'],['Ctrl or Cmd and Z','Undo. Add Shift to redo.'],['D','Copy the chosen part.'],['M','Make the chosen part a pair, or single again.'],['Delete','Remove the chosen part.'],['Escape','Step back: let go of the part, then close the panel.'],
   ['On a phone','Tap a part on the shelf to add it. To place it yourself, hold it for a moment, then drag it onto the creature.'],
@@ -95,6 +96,15 @@ export const GUIDE=[
  {id:'organs',group:'Looks',title:'Clear flesh and organs',tool:'skin',since:2,pics:['part:in_heart','part:in_brain','part:in_works','part:in_fish'],text:[
   'Clear flesh is a skin, under Unnatural. It shows the bones and organs inside, and has a slider for how clear it is.',['Insides','A shelf in Parts: heart, lungs, brain, clockwork, a goldfish. Most of them move.'],['Move one','Click it through the skin, then drag it, or set its depth in Shape.'],['Glass','The serum clears flesh too, and spreads as it goes.'],'Drawings on paper show clear creatures as solid.'],
   show:{tool:'parts',cat:'organ',at:'#fly .grid',say:'Tap one to put it inside. It shows once the flesh is clear.'},covers:['cat:organ']},
+ {id:'wear',group:'Looks',title:'The Wardrobe',tool:'wear',since:7,pics:['wear:tophat','wear:jumper','wear:wellies','wear:monocle'],text:[
+  'Clothes and accessories, if you want them. A creature wears nothing until you dress it, and clothes never change what it is or how it behaves.',
+  ['Dress it for me','Choose a style and it gets a whole outfit that suits the parts it has. Press again for another.'],
+  {mouse:['Pick it yourself','Tap a piece and it goes where it fits. With a part chosen, it goes on or near that part. You can also drag a piece onto a part.'],touch:['Pick it yourself','Tap a piece and it goes where it fits. With a part chosen, it goes on or near that part. You can also hold a piece and drag it onto a part.']},
+  ['Change a piece','Tap it on the creature or in the Wearing list. It has its own colors, pattern, size and position.'],
+  ['Pin','A pinned piece stays on when you try another outfit.'],
+  ['Hide clothes, or take them off','Hide keeps the outfit for later. Take everything off removes it.'],
+  ['Dress new creatures too','Off unless you turn it on. Then surprises and young arrive already dressed.']],
+  show:{tool:'wear',at:'#fly .btn.pri',say:'Press this for an outfit. Undo takes it off again.'},covers:['wear/Wearing','wear/Dress it for me','wear/Pick it yourself']},
 
  {id:'element',group:'Strange science',title:'Elements',tool:'element',since:1,pics:['icon:element'],text:[
   'Ten of them, from fire to starlight. Each changes the surface of a part and gives off flames, drips, smoke or sparks.',['Strength','How far it has taken over.'],['Reactions','When two parts with different elements meet at a join, something happens there. Fire and water make steam. The panel lists what is happening now.']],
@@ -109,9 +119,9 @@ export const GUIDE=[
  {id:'notes',group:'Keeping and sharing',title:'Notes and orders',tool:'notes',since:1,pics:['icon:notes'],text:[
   'What the lab makes of your creature: its habits, its character and its voice, all worked out from its parts.',['Hear its voice','Heads, size and material all change it.'],['Orders','Clients who want something particular. Each lists what it needs, and ticks things off as you build.']],
   show:{tool:'notes',at:'#fly .ord',say:'Build what an order asks for, then deliver it from here.'},covers:['notes/Character','notes/Reactions','notes/Orders']},
- {id:'cabinet',group:'Keeping and sharing',title:'The Cabinet',tool:'cabinet',since:1,pics:['icon:cabinet'],text:[
-  'Keep stores the creature on the table in this browser, under its name. Clearing the browser\u2019s data clears the Cabinet, so copy a link for anything you would miss.',['Changed a kept creature?','Save over puts the new version in place of the old one. Keep as new leaves the old one alone and stores this one beside it with a number after its name. You can rename it at the top of the screen first if you like.'],['Specimens','The creatures that come with the lab. Open one and change it as much as you like. The original stays.'],['Make a video','Opens the Video tool with this creature.']],
-  show:{tool:'cabinet',at:'#fly .btn.pri',say:'This keeps the creature that is on the table.'},covers:['cabinet/Specimens']},
+ {id:'cabinet',group:'Keeping and sharing',title:'The Cabinet',tool:'cabinet',since:6,pics:['spec:hydra','spec:dragon','spec:gazer'],text:[
+  'Keep stores the creature on the table in this browser, under its name. Clearing the browser\u2019s data clears the Cabinet, so copy a link for anything you would miss.',['Changed a kept creature?','Save over puts the new version in place of the old one. Keep as new leaves the old one alone and stores this one beside it with a number after its name. You can rename it at the top of the screen first if you like.'],['Specimens','The creatures that come with the lab. Open one and change it as much as you like. The original stays.'],['Monsters','Sixteen beasts from old stories, such as a hydra, a griffin and a dragon. They are made of ordinary parts, so take one apart to see how it was done.'],['Make a video','Opens the Video tool with this creature.']],
+  show:{tool:'cabinet',at:'#fly .btn.pri',say:'This keeps the creature that is on the table.'},covers:['cabinet/Specimens','cabinet/Monsters']},
  {id:'share',group:'Keeping and sharing',title:'Sending one to somebody',tool:'cabinet',since:3,pics:['icon:cabinet'],text:[
   ['Copy link','Makes a web address that holds the whole creature. Whoever opens it gets their own copy to change.'],['Copy code','The same thing without the address. Paste either one into the box and press Open code.'],'Nothing is uploaded. The creature is in the link itself.'],
   show:{tool:'cabinet',at:'#fly .btn.pri >> Copy link',say:'Copies a link you can paste anywhere.'},covers:['cabinet/Pass it on']},
@@ -155,6 +165,7 @@ export const TIPS={
  element:'Give two joined parts different elements and see what happens between them.',
  serum:'Bolted and soldered joins stop a serum. Use them to keep it in one part.',
  join:'You can change every join on the creature at once.',
+ wear:'Pin the pieces you like, then try another outfit around them.',
  notes:'Orders tick off what they need while you build.',
  cabinet:'Copy link sends the whole creature to somebody else.',
  pen:'Click the ground to throw them something.',
