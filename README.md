@@ -48,6 +48,8 @@ Update the in-game help in the same change. All of its words are in `src/help.js
 
 `node tests/help.cjs [desktop|phone] [cover|walk|walk2|leave|start|again]` checks the help and goes through the walkthrough by hand.
 
+`node tests/keep.cjs [phone]` checks keeping, saving over and Keep as new.
+
 `node tests/hands.cjs` and `node tests/hands.cjs phone` play the built page with a mouse and with touch. `node tests/ui.cjs W H out.png 'code'` takes staged screenshots. `node tests/many.mjs` builds many random creatures and looks for broken geometry.
 
 ## The Pen
