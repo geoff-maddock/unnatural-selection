@@ -1,5 +1,5 @@
 // Creatures as data: making, adding, randomizing, mutating, splicing, naming
-import {PARTS} from './parts.js';import {SKINS,PATTERNS,ELS,ELEMENTS,MEET,meetKey} from './skins.js';import {JOINS} from './joins.js';import {rng,hash,clamp,mix,norm} from './vec.js';import {assemble,DEF} from './assemble.js';import {COATS,famOf,IRIS} from './coats.js';import {SERUMS,loads,dosed,clearOf} from './serums.js';
+import {monsters} from './monsters.js';import {PARTS} from './parts.js';import {SKINS,PATTERNS,ELS,ELEMENTS,MEET,meetKey} from './skins.js';import {JOINS} from './joins.js';import {rng,hash,clamp,mix,norm} from './vec.js';import {assemble,DEF} from './assemble.js';import {COATS,famOf,IRIS} from './coats.js';import {SERUMS,loads,dosed,clearOf} from './serums.js';
 const SK=Object.keys(SERUMS);
 const cl=o=>JSON.parse(JSON.stringify(o));
 export const clone=cl;
@@ -54,6 +54,7 @@ export const SPECIMENS={
  frontroom:['The Front Room','Sit down. No, not on that',()=>mk('The Front Room',52,x=>{const b=x.body('armchair',{scale:1.1});x.add('lamphead',{join:'bolted',scale:1.15,len:1.1});x.on(b,'leg_cabriole',.98,[.95,-.9,.35],{len:.76,thick:.95,join:'grown'});x.on(b,'leg_turned',.02,[.95,-.9,-.2],{len:.8});x.on(b,'arm_man',.96,[1,.5,.5],{skin:S('velvet','#2f6a5c','#143a34','#7fc0a8'),len:.8,join:'stitched'});x.add('tail_tassel',{len:.8});x.add('drawer',{scale:.72,join:'grown'},{parent:b.id,s:.42,dir:[1,.32,0]});x.on(b,'candelabra',.05,[.42,1,-.2],{scale:.7,mirror:false})})],
  hothouse:['Hothouse','Water twice a week. Feed by hand at your own risk',()=>mk('Hothouse',61,x=>{const b=x.body('cactus',{thick:1.05});x.add('flytrap',{scale:1.15,len:.8,join:'budded'});x.on(b,'sunflower',.88,[1,.7,.25],{scale:.72,len:.75,mirror:false,join:'budded'});x.on(b,'flytrap',.8,[-1,.45,.35],{scale:.62,len:.9,mirror:false,join:'budded'});x.add('leg_root',{len:.8,join:'rooted'});x.add('wing_fern',{scale:1.15,join:'budded'});x.add('tail_vine',{len:.95,join:'rooted'})})],
  hightea:['High Tea','Pours itself. Stays for the washing up',()=>mk('High Tea',47,x=>{const c=S('porcelain','#f2efe6','#2a4a9a','#d8c8a0');const b=x.body('egg',{skin:c,scale:1.05});const h=x.add('teapot',{scale:1.18,len:.7,join:'gold'});x.on(h,'ear_cup',.8,[1,.35,-.1],{scale:.72,join:'gold'});x.add('leg_bird',{len:1.15,thick:.95,join:'gold',skin:S('brass','#c79a4a','#5a3f1a','#ecd08a')});x.on(b,'arm_whisk',.62,[1,.25,.35],{len:.72,join:'soldered'});x.add('cutlery',{scale:.8,join:'soldered'},{parent:b.id,s:.35,dir:[0,1,-.35]})})],
+ ...monsters(mk,S),
  egg:['Unhatched','Nothing yet. That is the exciting part',()=>mk('Unhatched',71,x=>{x.body('egg',{scale:1.1})})],
 };
 /* ---------- chance ---------- */

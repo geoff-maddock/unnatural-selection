@@ -16,6 +16,8 @@ A 3D laboratory for building chimeras. Take any body, head, limb, wing, tail or 
 | **Crocaero**, one press of Surprise me | **Hothouse**, a starter | **Anglerling**, one press of Surprise me |
 | ![Chimera: lion, goat and snake with bolted bat wings](docs/chimera.jpg) | ![Vitrine: a goat of clear flesh with its bones and organs showing](docs/vitrine.jpg) | ![Night Trawler seen from the side](docs/night-trawler.jpg) |
 | **Chimera**, the original | **Vitrine**, clear flesh and organs | **Night Trawler**, a starter |
+| ![Hydra: five snake heads on one scaly green body](docs/hydra.jpg) | ![Dragon: red scales, horns and wide bat wings](docs/dragon.jpg) | ![The Dreamer Below: an octopus-headed figure with wings and claws](docs/dreamer.jpg) |
+| **Hydra**, one of sixteen starter monsters | **Dragon**, a starter monster | **The Dreamer Below**, a starter monster |
 
 ## The lab
 
@@ -37,6 +39,7 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 | File | What is in it |
 | --- | --- |
 | `parts.js` | The shelf: every part, built from bones, flesh, horn and feathers |
+| `monsters.js` | The starter monsters in the Cabinet, from Dragon to Old Stump |
 | `strange.js` | More of the shelf: the parts that were never animals |
 | `skins.js`, `gl.js` | Skins, patterns, elements, and the shader that paints them |
 | `joins.js` | Fourteen ways to attach things |
@@ -72,6 +75,8 @@ Update the in-game help in the same change. All of its words are in `src/help.js
 `node tests/help.cjs [desktop|phone] [cover|walk|walk2|leave|start|again]` checks the help and goes through the walkthrough by hand.
 
 `node tests/keep.cjs [phone]` checks keeping, saving over and Keep as new.
+
+`node tests/heads.mjs` builds every starter and checks that each one's eyes sit on its heads, however the necks lean.
 
 `node tests/hands.cjs` and `node tests/hands.cjs phone` play the built page with a mouse and with touch. `node tests/ui.cjs W H out.png 'code'` takes staged screenshots. `node tests/many.mjs` builds many random creatures and looks for broken geometry.
 

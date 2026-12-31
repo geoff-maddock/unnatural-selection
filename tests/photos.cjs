@@ -10,6 +10,9 @@ const ALONE={
  lampmoth:{who:1616,az:.8,el:.12,k:.7},
  chimera:{who:'chimera',az:.8,el:.1,k:.7},
  hothouse:{who:'hothouse',az:.5,el:.08,k:.84},
+ hydra:{who:'hydra',az:.62,el:.12,k:.78},
+ dragon:{who:'dragon',az:.7,el:.12,k:.8},
+ dreamer:{who:'dreamer',az:.45,el:.08,k:.78},
  vitrine:{who:'vitrine',az:1.0,el:.1,k:.78},
 };
 const SHARE={who:'slimeangler',az:.62,el:.1,k:.8,side:.3,w:1200,h:630};
