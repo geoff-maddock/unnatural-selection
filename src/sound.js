@@ -1,12 +1,23 @@
 // Every sound is made on the spot; a creature's voice comes from its heads, size and elements
 import {PARTS} from './parts.js';import {traits,part} from './genome.js';import {rng,hash,clamp} from './vec.js';
 import {loads,grow} from './serums.js';
-let C=null,out=null,nb=null;export const S={on:true};
-const ctx=()=>{if(!S.on)return null;try{if(!C){C=new(window.AudioContext||window.webkitAudioContext)();const k=C.createDynamicsCompressor();out=C.createGain();out.gain.value=.5;out.connect(k);k.connect(C.destination);nb=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(C.state==='suspended')C.resume();return C}catch(e){return null}};
+let C=null,out=null,nb=null,off=null;
+// tape: while a video is being drawn, sounds are written down with their time instead of played
+export const S={on:true,tape:null,at:0};
+const now=()=>off!=null?off:C.currentTime;
+const bus=(c)=>{const k=c.createDynamicsCompressor(),o=c.createGain();o.gain.value=.5;o.connect(k);k.connect(c.destination);return o};
+// run f with every sound going into another audio context, at second t of it
+const into=(c,o,t,f)=>{const k=[C,out,nb,off],tp=S.tape;S.tape=null;if(!nb||nb.sampleRate!==c.sampleRate){const n=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;nb=n}C=c;out=o;off=t;try{return f()}finally{S.tape=tp;const n=nb;[C,out,nb,off]=k;nb=nb||n}};
+const TAPE={play:(...a)=>play(...a),voice:G=>voice(G),hum:L=>hum(L)};
+// the written-down sounds as one stereo buffer
+export async function develop(tape,len,rate=48000){const c=new OfflineAudioContext(2,Math.ceil(len*rate),rate),o=bus(c);for(const e of tape)if(e.t<len)into(c,o,e.t,()=>TAPE[e.k](...e.a));return c.startRendering()}
+// the sound of the room itself
+export function hum(L){if(S.tape){S.tape.push({k:'hum',a:[L],t:S.at});return null}if(!ctx())return null;const t=now()+.01,g=C.createGain(),lp=C.createBiquadFilter(),s=C.createBufferSource(),o=C.createOscillator(),og=C.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(1,t+.5);g.gain.setValueAtTime(1,Math.max(t+.6,t+L-.6));g.gain.linearRampToValueAtTime(.0001,t+L);lp.type='lowpass';lp.frequency.value=210;s.buffer=nb;s.loop=true;const sg=C.createGain();sg.gain.value=.05;s.connect(lp);lp.connect(sg);sg.connect(g);o.frequency.value=60;og.gain.value=.018;o.connect(og);og.connect(g);g.connect(out);s.start(t);o.start(t);s.stop(t+L);o.stop(t+L);return()=>{try{s.stop();o.stop()}catch(e){}}}
+const ctx=()=>{if(off!=null)return C;if(!S.on)return null;try{if(!C){C=new(window.AudioContext||window.webkitAudioContext)();out=bus(C);nb=C.createBuffer(1,C.sampleRate*2,C.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(C.state==='suspended')C.resume();return C}catch(e){return null}};
 const env=(g,t,a,d,v)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
 const noise=(t,f,q,a,d,v,f2,type='bandpass')=>{const s=C.createBufferSource(),b=C.createBiquadFilter(),g=C.createGain();s.buffer=nb;s.loop=true;b.type=type;b.frequency.setValueAtTime(f,t);if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+a+d);b.Q.value=q;env(g,t,a,d,v);s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random());s.stop(t+a+d+.05)};
 const tone=(t,type,f,f2,a,d,v,dest=out)=>{const o=C.createOscillator(),g=C.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+d);env(g,t,a,d,v);o.connect(g);g.connect(dest);o.start(t);o.stop(t+a+d+.05);return o};
-export const play=(k,x)=>{if(!ctx())return;const t=C.currentTime+.005,r=.92+Math.random()*.16;
+export const play=(k,x)=>{if(S.tape){S.tape.push({k:'play',a:[k,x],t:S.at});return}if(!ctx())return;const t=now()+.005,r=.92+Math.random()*.16;
  if(k==='tick')tone(t,'triangle',1500*r,900,.002,.03,.07);
  else if(k==='join'){// how the part went on
   const j=x;if(['stitched','baseball','laced'].includes(j)){for(let i=0;i<4;i++)noise(t+i*.085,900+i*140,3,.02,.05,.16,2200)}
@@ -19,6 +30,7 @@ export const play=(k,x)=>{if(!ctx())return;const t=C.currentTime+.005,r=.92+Math
  else if(k==='switch'){noise(t,120,1,.002,.09,.7);for(let i=0;i<9;i++)noise(t+.05+Math.random()*.6,2500+Math.random()*3500,.8,.002,.02+Math.random()*.06,.28);const g=C.createGain();g.gain.value=1;g.connect(out);tone(t+.04,'sawtooth',55,110,.05,.9,.12,g);tone(t+.04,'sawtooth',82.5,166,.05,.8,.08,g);tone(t+.1,'sine',70,28,.02,1,.5)}
  else if(k==='off'){tone(t,'sawtooth',110,34,.02,.5,.12);noise(t,120,1,.002,.08,.5)}
  else if(k==='bonk'){tone(t,'sine',210*r,70,.002,.16,.5);noise(t,700,1.2,.002,.07,.35,220)}
+ else if(k==='beat'){tone(t,'sine',74,40,.008,.16,.9);tone(t+.19,'sine',62,36,.008,.2,.65)}
  else if(k==='boing'){tone(t,'sine',150*r,330*r,.004,.2,.22)}
  else if(k==='whoosh')noise(t,500,1.2,.08,.22,.22,1900);
  else if(k==='munch'){for(let i=0;i<3;i++)noise(t+i*.05,1500*r+i*300,2,.004,.035,.2,600)}
@@ -37,7 +49,7 @@ function band(G,T,t0,r,to){let end=0;const has=k=>G.parts.find(p=>p.type===k),ro
  if(has('mouth_trumpet'))for(const[a,d,L]of[[0,0,.13],[.16,0,.13],[.32,0,.13],[.5,3,.7]]){const o=C.createOscillator(),lp=C.createBiquadFilter(),g=C.createGain(),t=t0+.3+a,fr=f(d,3);o.type='sawtooth';o.frequency.value=fr;lp.type='lowpass';lp.frequency.setValueAtTime(fr*1.5,t);lp.frequency.linearRampToValueAtTime(fr*6,t+.06);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.2,t+.03);g.gain.setValueAtTime(.2,t+L*.7);g.gain.linearRampToValueAtTime(.0001,t+L);o.connect(lp);lp.connect(g);g.connect(to);o.start(t);o.stop(t+L+.05);end=Math.max(end,.3+a+L)}
  if(has('mouth_keys')){const s=r()*3|0;for(const[a,d]of[[0,s],[.02,s+2],[.04,s+4],[.35,s+5]])string(t0+.1+a,f(d,2),1.4,.24)}
  return end}
-export function voice(G){if(!ctx())return 0;const T=traits(G),mu=T.mu,r=rng(hash(JSON.stringify(G.parts.map(p=>[p.type,p.scale])))),t0=C.currentTime+.02,M=loads(G),heads=G.parts.filter(p=>PARTS[p.type].cat==='head').slice(0,4).flatMap(p=>{const m=M.get(p.id)||{},z=grow(m),o=[{type:p.type,scale:p.scale*z}];if(m.fork>.12)o.push({type:p.type,scale:p.scale*z*.8});if(m.sprout>.3)o.push({type:p.type,scale:.4},{type:p.type,scale:.36});return o}).slice(0,6),bus=C.createGain();bus.gain.value=.9/Math.sqrt(Math.max(1,heads.length));let end=.6;
+export function voice(G){if(S.tape){S.tape.push({k:'voice',a:[G],t:S.at});const c=new OfflineAudioContext(1,480,48000);return into(c,c.createGain(),0,()=>voice(G))}if(!ctx())return 0;const T=traits(G),mu=T.mu,r=rng(hash(JSON.stringify(G.parts.map(p=>[p.type,p.scale])))),t0=now()+.02,M=loads(G),heads=G.parts.filter(p=>PARTS[p.type].cat==='head').slice(0,4).flatMap(p=>{const m=M.get(p.id)||{},z=grow(m),o=[{type:p.type,scale:p.scale*z}];if(m.fork>.12)o.push({type:p.type,scale:p.scale*z*.8});if(m.sprout>.3)o.push({type:p.type,scale:.4},{type:p.type,scale:.36});return o}).slice(0,6),bus=C.createGain();bus.gain.value=.9/Math.sqrt(Math.max(1,heads.length));let end=.6;
  let last=bus;const el=new Set(T.els);const f=C.createBiquadFilter();f.type='lowpass';f.frequency.value=mu.melt>.4||el.has('water')||el.has('slime')?900:el.has('dark')?1100:6500;bus.connect(f);last=f;if(mu.melt>.4||el.has('water')||el.has('slime')){const l=C.createOscillator(),lg=C.createGain();l.frequency.value=9;lg.gain.value=500;l.connect(lg);lg.connect(f.frequency);l.start(t0);l.stop(t0+3)}if(el.has('metal')||G.parts.some(p=>['chrome','brass','rust'].includes(p.skin.id))){const d=C.createDelay();d.delayTime.value=.013;const fb=C.createGain();fb.gain.value=.72;f.connect(d);d.connect(fb);fb.connect(d);d.connect(out)}if(mu.crystal>.3||el.has('air')||el.has('dark')||el.has('star')){const d=C.createDelay(1);d.delayTime.value=.19;const fb=C.createGain();fb.gain.value=.45;f.connect(d);d.connect(fb);fb.connect(d);d.connect(out)}last.connect(out);
  end=Math.max(end,band(G,T,t0,r,last));if(!heads.length&&G.parts.some(p=>TUNE[p.type]))return end;
  if(!heads.length){tone(t0,'sine',180,90,.05,.4,.3,bus);return .6}

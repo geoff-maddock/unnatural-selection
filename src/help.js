@@ -2,11 +2,11 @@
 //
 // GUIDE  one page per feature. tool: the rail button it belongs to. since: the revision (REV) it arrived in, for the New marks.
 //        pics: part: skin: coat: serum: join: spec: icon: and a key. text: paragraphs, or [what, how] pairs. mouse/touch: a line for one or the other.
-//        show: what Show me points at. covers: what the page explains, which the test checks against the real panels:
-//        "tool/Heading" for a heading in a panel, cat: a group of parts, act: a button at the top, style: a kind of drawing.
+//        view: the way of working under Shape it belongs to. show: what Show me points at. covers: what the page explains, which the test checks against the real panels:
+//        "tool/Heading" for a heading in a panel, cat: a group of parts, view: a way of working under Shape, act: a button at the top, style: a kind of drawing.
 // STEPS  the walkthrough. at(s) says what to point at, done(s) whether it has been done. s is the state from coach.js.
 // TIPS   one line the first time a tool is opened.
-export const REV=3;
+export const REV=5;
 
 const tab=(s,t)=>s.tool===t?null:`#rail [data-t=${t}]`;
 export const GUIDE=[
@@ -43,13 +43,41 @@ export const GUIDE=[
   ['Metal','Fittings, strings and rims have a color of their own, in Color.'],['Household','A mood in Chance that builds whole creatures out of them.'],['Voices','A cello bows a phrase. A teapot whistles.']],
   show:{tool:'parts',cat:'body',at:'#fly h3',say:'Scroll any shelf down to this heading. Not every kind of part has them.'},covers:['parts/Never an animal']},
  {id:'shape',group:'Building',title:'Shape',tool:'shape',since:1,pics:['part:barrel','part:serpent','part:blob'],text:[
-  'Choose a part first. Everything here changes that part.',
+  'Choose a part first. The sliders change that part. Beside them along the top are four other ways to work: a diagram, a list, a map and sizes.',
   ['Build','Ready-made figures, such as stocky or lanky.'],['Sliders','Size, length, thickness, bend, twist and lumps. Double-click one to put it back.'],
   ['Position','Slides the part along whatever it is joined to. A pair also has Apart, which is how you move two eyes closer together.'],
   ['Angle','Turn, tilt and roll. A leg can stand on the ground or be held up like an arm.'],
   {mouse:['Brass rings','Choose the body and rings appear along its spine. Drag one to bend it, scroll over one to fatten it.'],touch:['Brass rings','Choose the body and rings appear along its spine. Drag one to bend it.']},
   {mouse:['Move it by hand','Drag the chosen part across the creature.'],touch:['Move it by hand','Touch the chosen part and drag it across the creature.']}],
-  show:{tool:'shape',sel:'body',at:'#fly .row',say:'Slide this and watch the creature change.'},covers:['shape/Build','shape/Position','shape/Angle','shape/On this']},
+  show:{tool:'shape',sel:'body',at:'#fly .row',say:'Slide this and watch the creature change.'},covers:['view:Sliders','shape/Build','shape/Position','shape/Angle','shape/On this']},
+ {id:'diagram',group:'Building',title:'The diagram',tool:'shape',view:'tree',since:4,pics:['join:stitched','part:goathead','join:bolted','part:wing_bat'],text:[
+  'Shows what is joined to what, starting from the main body. Heads are to the right, tails to the left, legs below. A card with a second edge is a pair.',
+  {mouse:['Move a part','Drag its card onto another card. Everything on it goes too, and the creature shows the result before you let go. Let go on empty paper to leave it where it was.'],touch:['Move a part','Tap it, press Move it, tap the part it should go on and pick a place. You can also drag the card you have chosen.']},
+  {mouse:['Rings','While you drag, each ring is a place made for something, such as the brow or the rump. Shaded ones already hold a part. The rail at the foot of a card is anywhere along it, and the middle is wherever suits.']},
+  {mouse:['Swap','Drop it on the arrows at the corner of a card and the two change places.'],touch:['Swap','After Move it, choose Swap the two.']},
+  ['Joins','Each line is drawn as the join it is. Choose a part, or the line itself, and pick another from the row underneath.'],
+  ['Split the pair','Makes a pair into a left and a right that you can change apart.'],
+  ['Serums','A colored dot marks a part with a serum in it. A colored ring on a line shows where bolts or solder stopped one.'],
+  {mouse:['Get about','Scroll to come closer, drag the paper to move. The arrow keys step from card to card.'],touch:['Get about','Pinch to come closer, drag the paper to move.']}],
+  show:{tool:'shape',view:'tree',sel:'part',at:'.nd[aria-pressed=true]',say:'This is the chosen part. Move it onto another card, or change its join underneath.'},covers:['view:Diagram']},
+ {id:'list',group:'Building',title:'The list',tool:'shape',view:'list',since:4,pics:[],text:[
+  'Every part in one table. The quickest way to find something small, or to change many parts at once.',
+  ['Find','Type a name, a kind, a skin, a join or the animal it came from.'],['Sort and group','By size, name, kind, place along the body or newest, and in groups if you like. The arrows turn the order round.'],['Filters','Tap one or several to show only those parts.'],
+  ['Change several','Tick them, then use the strip underneath to resize, recolor, rejoin, lock, hide or remove them all.']],
+  show:{tool:'shape',view:'list',at:'#fly .lr',say:'Tap a row to choose that part. Tick a few to change them together.'},covers:['view:List']},
+ {id:'map',group:'Building',title:'The map',tool:'shape',view:'map',since:4,pics:[],text:[
+  'The creature drawn flat, from the side, the top and the front. Good for lining things up.',
+  ['Dots','One for each part, where it is joined on. Drag a dot to slide the part along what it sits on.'],['Snapping','Pulls a part into line with its neighbors, halfway between two of them, or onto the center line. It says which.'],
+  {mouse:['Without snapping','Hold Alt while you drag, or turn it off underneath. The arrow keys nudge a dot, and Shift makes bigger steps.'],touch:['Without snapping','Turn it off underneath.']}],
+  show:{tool:'shape',view:'map',sel:'part',at:'.pt2[aria-pressed=true]',say:'Drag this dot to slide the chosen part.'},covers:['view:Map']},
+ {id:'sizes',group:'Building',title:'Sizes',tool:'shape',view:'sizes',since:4,pics:[],text:[
+  'The proportions of the whole creature, with a bar for every part.',['Quick changes','Bigger heads, longer legs, a heavier front end. Press again for more.'],['Even out','Brings every part halfway back toward its usual size. Exaggerate does the opposite.']],
+  show:{tool:'shape',view:'sizes',at:'#fly .tunes',say:'Each press goes a little further. Undo steps back.'},covers:['view:Sizes','shape/Every part']},
+ {id:'lock',group:'Building',title:'Lock, hide, show alone',tool:'shape',view:'tree',since:4,pics:[],text:[
+  'Under Diagram and Map for the chosen part, and on every row of the List.',
+  ['Lock','Chance, varieties and breeding leave a locked part alone, with everything on it. Lock a head you like, press Surprise me, and it turns up on the next creature. A locked body keeps only itself. You can still change a locked part by hand.'],
+  ['Hide','Takes a part out of sight, with everything on it. It is still there, and it is left out of pictures and models until you show it again.'],['Show alone','Shows one part and what is on it, until you press Show everything. It is not saved.']],
+  show:{tool:'shape',view:'tree',sel:'part',at:'[data-f=lock]',say:'Lock the chosen part here. Hide and Show alone are beside it.'},covers:[]},
  {id:'join',group:'Building',title:'Joins',tool:'join',since:1,pics:['join:stitched','join:bolted','join:gold','join:zipped'],text:[
   'Fourteen ways to hold a part on, from one unbroken skin to slime. Choose a part and pick one, or change every join at once.',
   'Joins matter to mutations. A serum passes easily through a grown join, slowly through stitches, and not at all through bolts or solder.'],
@@ -82,7 +110,7 @@ export const GUIDE=[
   'What the lab makes of your creature: its habits, its character and its voice, all worked out from its parts.',['Hear its voice','Heads, size and material all change it.'],['Orders','Clients who want something particular. Each lists what it needs, and ticks things off as you build.']],
   show:{tool:'notes',at:'#fly .ord',say:'Build what an order asks for, then deliver it from here.'},covers:['notes/Character','notes/Reactions','notes/Orders']},
  {id:'cabinet',group:'Keeping and sharing',title:'The Cabinet',tool:'cabinet',since:1,pics:['icon:cabinet'],text:[
-  'Keep stores the creature on the table in this browser, under its name. Keeping it again under the same name replaces the old one. Clearing the browser\u2019s data clears the Cabinet, so copy a link for anything you would miss.',['Specimens','The creatures that come with the lab. Open one and change it as much as you like. The original stays.']],
+  'Keep stores the creature on the table in this browser, under its name. Clearing the browser\u2019s data clears the Cabinet, so copy a link for anything you would miss.',['Changed a kept creature?','Save over puts the new version in place of the old one. Keep as new leaves the old one alone and stores this one beside it with a number after its name. You can rename it at the top of the screen first if you like.'],['Specimens','The creatures that come with the lab. Open one and change it as much as you like. The original stays.'],['Make a video','Opens the Video tool with this creature.']],
   show:{tool:'cabinet',at:'#fly .btn.pri',say:'This keeps the creature that is on the table.'},covers:['cabinet/Specimens']},
  {id:'share',group:'Keeping and sharing',title:'Sending one to somebody',tool:'cabinet',since:3,pics:['icon:cabinet'],text:[
   ['Copy link','Makes a web address that holds the whole creature. Whoever opens it gets their own copy to change.'],['Copy code','The same thing without the address. Paste either one into the box and press Open code.'],'Nothing is uploaded. The creature is in the link itself.'],
@@ -93,6 +121,9 @@ export const GUIDE=[
  {id:'plates',group:'Keeping and sharing',title:'On paper',tool:'plates',since:1,pics:['icon:plates'],text:[
   'Flat pictures, drawn from the angle you left the creature at, so turn the table first.',['Engraved plate','A field guide page with labels, inked or hand tinted.'],['Bestiary page','Gold leaf and gouache.'],['Trading card','Stats and moves from its parts.'],['Pixel sprite','A walk cycle from three sides, as a sheet or a GIF.'],['X-ray','What is holding it up.'],['Sticker','Inked and cut out, with a clear background.']],
   show:{at:'#rail [data-t=plates]',say:'Opens the drawings. Six kinds, each one saves as an image.'},covers:['style:Engraved plate','style:Bestiary page','style:Trading card','style:Pixel sprite','style:X-ray','style:Sticker']},
+ {id:'video',group:'Keeping and sharing',title:'Videos',tool:'video',since:5,pics:['icon:video'],text:[
+  'Films your creature by itself. Pick a film and it plays straight away, just as it will be saved.',['Portrait','One slow turn that loops without a seam.'],['Assembly','It is built from nothing, part by part.'],['It lives','The switch is thrown and it takes its first steps.'],['Mutation','A serum takes hold. The creature on your table is left as it was.'],['A day in the Pen','Morning to night with three others.'],['Field report','A nature film with captions.'],['Frame','Tall for phones, square for feeds, wide for screens.'],['File','MP4 plays nearly everywhere. WebM is smaller. GIF is silent and small, for places that do not take video. Your browser may not offer all three.'],['Extras and background','Turn the sound, name card and lab name on or off. A plain background is easy to cut out when you edit.'],'Make the video draws every frame at full quality, so it can take longer than the film lasts. Keep this page open until it is done. Nothing is uploaded.'],
+  show:{tool:'video',at:'#fly .films',say:'Choose a film here. It starts playing straight away.'},covers:['video/Serum','video/Frame','video/File','video/Extras','video/Background']},
  {id:'settings',group:'Keeping and sharing',title:'Settings and this guide',since:3,pics:['icon:gear'],text:[
   'The cog at the top holds the walkthrough, this guide, tips, the welcome and sound.',['Tips','One line the first time you open each tool.'],['New','A mark on anything added since you were last here. It goes away once you have looked.']],
   show:{at:'#acts [aria-label=Settings]',say:'Come back here whenever you want the walkthrough or the guide.'},covers:['act:Sound','act:Settings']},
@@ -104,8 +135,8 @@ export const STEPS=[
  {title:'Give it a body',text:'Every creature begins with a body. This one is only an egg. Open Parts and tap a body you like.',at:s=>tab(s,'parts')||(s.shelf!=='body'?'#fly .chip >> Bodies':'#fly .grid'),done:s=>s.G.parts[0].type!=='egg',auto:1,enter:s=>s.open(null)},
  {title:'Add a head',text:'Tap any head. It goes on the neck by itself.',at:s=>tab(s,'parts')||(s.shelf!=='head'?'#fly .chip >> Heads':'#fly .grid'),done:s=>s.count('head')>0,auto:1,enter:s=>s.choose(null)},
  {title:'Stand it up',mouse:'Open Limbs and drag a leg onto its side. Legs come in pairs, so add two lots for four. A tap works too.',touch:'Open Limbs and tap a leg. Legs come in pairs, so add two lots for four.',at:s=>tab(s,'parts')||(s.shelf!=='limb'?'#fly .chip >> Limbs':'#fly .grid'),done:s=>s.count('limb')>0,enter:s=>s.choose(null)},
- {title:'Change its shape',mouse:'Click the head to choose it, then move a slider in Shape.',touch:'Tap the head to choose it, then open Shape and move a slider.',at:s=>!chosen(s)?'@head':tab(s,'shape')||'#fly .row',done:s=>s.changed('shape'),enter:s=>{s.choose(null);s.open(null)}},
- {title:'Bend its spine',mouse:'The body is chosen now, so a row of brass rings runs along its back. Drag one and the body bends with it. Scroll over one to fatten that spot.',touch:'The body is chosen now, so a row of brass rings runs along its back. Drag one and the body bends with it.',at:s=>!chosen(s,'body')?'@body':tab(s,'shape')||'#nodes i',done:s=>s.changed('spine'),enter:s=>{s.choose(s.G.parts[0].id);s.open('shape')}},
+ {title:'Change its shape',mouse:'Click the head to choose it, then move a slider in Shape.',touch:'Tap the head to choose it, then open Shape and move a slider.',at:s=>!chosen(s)?'@head':tab(s,'shape')||'#fly .row',done:s=>s.changed('shape'),enter:s=>{s.view('sliders');s.choose(null);s.open(null)}},
+ {title:'Bend its spine',mouse:'The body is chosen now, so a row of brass rings runs along its back. Drag one and the body bends with it. Scroll over one to fatten that spot.',touch:'The body is chosen now, so a row of brass rings runs along its back. Drag one and the body bends with it.',at:s=>!chosen(s,'body')?'@body':tab(s,'shape')||'#nodes i',done:s=>s.changed('spine'),enter:s=>{s.view('sliders');s.choose(s.G.parts[0].id);s.open('shape')}},
  {title:'Give it a coat',text:'In Color, tap a coat. It brings the skin in its picture along with the colors. Colors only keeps the skin the part has now.',at:s=>tab(s,'color')||(chosen(s)?'#fly .grid':'#fly .chips'),done:s=>s.changed('color')},
  {title:'Change its skin',text:'Skin and color are two layers. Skin is what the part is made of, and color is the paint on top. Try porcelain, chrome or knitted wool.',at:s=>tab(s,'skin')||(chosen(s)?'#fly .grid':'#fly .chips'),done:s=>s.changed('skin')},
  {title:'Decide what holds it on',text:'Open Joins and pick how the head is attached. Stitches, bolts, gold, slime.',at:s=>tab(s,'join')||(chosen(s)&&!chosen(s,'body')?'#fly .item':'#fly .chips'),done:s=>s.changed('join'),enter:s=>{if(!chosen(s)||chosen(s,'body'))s.choose(s.first('head')??s.first('limb'))}},
@@ -127,4 +158,5 @@ export const TIPS={
  notes:'Orders tick off what they need while you build.',
  cabinet:'Copy link sends the whole creature to somebody else.',
  pen:'Click the ground to throw them something.',
+ video:'Pick one that suits it chooses a film from what your creature is made of.',
 };

@@ -32,7 +32,7 @@ function build(G,H,rough,light=rough){
   let r=0;const o=axAt(c.axis,.5),w=tp(M,o);for(const q of inst.prims){r=Math.max(r,len(sub(q.a,w))+(q.type?Math.max(...q.r):Math.max(q.ra,q.rb)),q.b?len(sub(q.b,w))+q.rb:0)}inst.reach=r+.05;inst.g0=g0;inst.g1=A.ghost.length;if(!rough&&p.mut&&(p.mut.spines||p.mut.melt)){erupt(A,inst,H);inst.prims=inst.prims.concat(A.prims.slice(a0+inst.prims.length))}
   if(!rough&&clear>.25&&!p.v&&!p.nb&&inst.prims.length){skinAt(inst,.5,[0,1,0]);skeleton(A,inst,skinAt)}
   if(!rough&&p.mut&&!p.v){const L=growths(p,G,(pi<0?34:p.mirror?9:14),88-A.extra);A.extra+=L.length;for(const k of L)late.push([k,idx,depth+1])}
-  for(const k of(!p.v&&kids.get(p.id))||[]){go(k,idx,0,depth+1);if(k.mirror)go(k,idx,1,depth+1)}for(const k of p.kin||[]){go(k,idx,0,depth+1);if(k.mirror)go(k,idx,1,depth+1)}};const late=[];A.extra=0;
+  for(const k of(!p.v&&kids.get(p.id))||[]){go(k,idx,k.flip?1:0,depth+1);if(k.mirror)go(k,idx,1,depth+1)}for(const k of p.kin||[]){go(k,idx,0,depth+1);if(k.mirror)go(k,idx,1,depth+1)}};const late=[];A.extra=0;
  for(const p of kids.get(-1)||[])go(p,-1,0,0);if(!rough)for(let i=0;i<late.length;i++){const[k,idx,dp]=late[i];go(k,idx,0,dp)}
  return A}
 // light: for the page, which places and picks but leaves the heavy modelling to the workers
@@ -43,5 +43,7 @@ export function assemble(G,light){
   if(r.length){r.sort((a,b)=>a-b);H=Math.max(r[r.length>>1],-lo+.03)}else{const body=A.insts[0].def.id;const fl=A.wings.length>0||['fish'].includes(body);H=fl?.55-Math.min(lo,-.3):(body==='serpent'?1.0:-lo*1)-0;if(body==="serpent"){
     let m=1e9;for(const q of A.prims)if(q.part===0&&q.op===ADD&&q.type===0&&!q.drip)m=Math.min(m,q.a[1]-q.ra-H0(A));H=-m}}
   if(!isFinite(H))H=1}
- const A=build(G,H,false,light);A.H=H;A.floats=!A.limbs.some(l=>l.stand)&&!A.crawl.length&&(A.wings.length>0||A.insts[0].def.id==='fish');A.G=G;return A}
+ const A=build(G,H,false,light);A.H=H;A.floats=!A.limbs.some(l=>l.stand)&&!A.crawl.length&&(A.wings.length>0||A.insts[0].def.id==='fish');A.G=G;veil(A,G.only);return A}
+// parts put out of sight, with everything on them. They still count for how it stands. only: show nothing but this part and what is on it
+function veil(A,only){let any=false;for(const I of A.insts){const P=I.pi<0?null:A.insts[I.pi];I.on=only==null||I.p.id===only||!!(P&&P.on);I.off=!I.on||(!!I.p.hide&&I.p.id!==only)||!!(P&&P.off&&P.on);if(I.off)any=true}if(!any)return;const see=q=>!A.insts[q.part].off;for(const k of['prims','hard','ghost','quills','eyes'])A[k]=A[k].filter(see)}
 const H0=A=>A.bones[0].p[1];

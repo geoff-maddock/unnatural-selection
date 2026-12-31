@@ -20,7 +20,7 @@ export class Engine{
  /* ---- keeping up with edits ---- */
  set(G,o={}){this.G=G;this.ver++;this.quick=!o.full;clearTimeout(this.tm);if(o.frame)this.reframe=o.frame;if(o.pop)this.popId=o.pop;this.pump();return this}
  pump(){if(this.busy)return;const ver=this.ver;if(this.shown===ver&&this.fine)return;
-  const draft=!(this.shown===ver||!this.quick),h=draft?this.dh:this.fh;const G=JSON.parse(JSON.stringify(this.G));
+  const draft=!(this.shown===ver||!this.quick),h=draft?this.dh:this.fh;const G=JSON.parse(JSON.stringify(this.G));if(this.only!=null)G.only=this.only;
   if(!draft&&this.shown===ver&&this.hold){return}
   this.busy=true;const t0=performance.now();this.main.run({G,h,draft}).then(B=>{this.busy=false;const ms=performance.now()-t0;if(draft)this.dh=clamp(Math.round(this.dh*(ms>600?1.2:ms>260?1.12:ms<130?.93:1)*500)/500,.026,.06);
    if(ver===this.ver||draft){this.put(assemble(G,true),B,ver);this.fine=!draft&&ver===this.ver}clearTimeout(this.tm);if(this.ver!==ver)this.pump();else if(draft)this.tm=setTimeout(()=>this.pump(),this.hold?420:90);this.on.built&&this.on.built(!draft)},e=>{this.busy=false;console.error(e);this.on.fail&&this.on.fail(e)})}
@@ -30,7 +30,7 @@ export class Engine{
   const g=A.insts.find(I=>EL[I.p.el]||EL[I.p.skin.id]);this.glowAt=g||null;if(g)this.v.glow.color.set(EL[g.p.el]||EL[g.p.skin.id]);
   if(this.reframe){this.frame(B.bounds,this.reframe==='now');this.reframe=null}}
  // colour, pattern and element edits need no new surface
- paint(G){this.G=G;if(!this.c.A)return;const A=assemble(G,true);if(A.insts.length!==this.c.A.insts.length){this.set(G);return}A.H=this.c.A.H;this.c.repaint(A);this.life.A.insts=A.insts;this.pairs=pairsOf(G)}
+ paint(G){this.G=G;if(!this.c.A)return;const A=assemble(this.only!=null?{...G,only:this.only}:G,true);if(A.insts.length!==this.c.A.insts.length){this.set(G);return}A.H=this.c.A.H;this.c.repaint(A);this.life.A.insts=A.insts;this.pairs=pairsOf(G)}
  marks(){const A=this.c.A;if(!A)return;const f=id=>id==null?-1:A.insts.findIndex(I=>I.p.id===id);U.uSel.value=this.alive?-1:f(this.sel);U.uHov.value=this.alive?-1:f(this.hov)}
  /* ---- camera ---- */
  // the clear part of the window, in px: left,top,right,bottom insets
@@ -54,15 +54,17 @@ export class Engine{
  where(id){const A=this.c.A;if(!A||!this.life.P)return null;const L=A.insts.map((I,i)=>[I,i]).filter(([I])=>I.p.id===id&&!I.p.v);if(!L.length)return null;let best=null;for(const[I]of L){const ax=I.ctx.axis,l=ax[Math.min(ax.length-1,Math.ceil((ax.length-1)/2))]||[0,0,0],w=I.ctx.w(l),b=I.pb,p=add(mv(this.life.R[b],sub(w,A.bones[b].p)),this.life.P[b]),q=this.project(p);if(!best||q[2]<best[2])best=q}return best}
  /* ---- the frame ---- */
  wake(on){this.alive=on;this.life.wake(on);this.flash=1;this.marks();if(on){this.fx.burst('spark',[0,(this.c.A?.H||1)*1.1,0],16,.14,1.6);this.nextGoal=1.6}else{this.life.goal=null}}
- tick(dt,cur){this.t+=dt;const v=this.v,L=this.life;U.uT.value=this.t;if(this.pen.on){this.flash=0;v.grade.uniforms.flash.value=0;this.pen.tick(dt,cur);this.glide(dt);v.render(this.t);return}if(!this.c.A){v.render(this.t);return}
+ tick(dt,cur){this.t+=dt;const v=this.v,L=this.life,C=this.cine;U.uT.value=this.t;if(this.pen.on){this.flash=0;v.grade.uniforms.flash.value=0;this.pen.tick(dt,cur);if(C)C.cam(v.cam,dt);else this.glide(dt);if(!C||C.draw)v.render(this.t);return}if(!this.c.A){v.render(this.t);return}
   this.sink+=((this.alive?1:0)-this.sink)*(1-Math.exp(-3*dt));v.set.position.y=.32*this.sink;v.table.position.y=-.335*this.sink;
-  if(this.alive&&!L.goal){this.nextGoal-=dt;if(this.nextGoal<0){const a=Math.random()*6.28,r=.6+Math.random()*2;L.goal=[Math.cos(a)*r,0,Math.sin(a)*r];this.nextGoal=2+Math.random()*4}}
+  if(this.alive&&!L.goal&&!C){this.nextGoal-=dt;if(this.nextGoal<0){const a=Math.random()*6.28,r=.6+Math.random()*2;L.goal=[Math.cos(a)*r,0,Math.sin(a)*r];this.nextGoal=2+Math.random()*4}}
   L.update(dt,cur);if(L.gaze)U.uGaze.value.set(L.gaze[0],L.gaze[1],0);U.uWind.value.set(-Math.sin(L.yaw)*L.v*.35,-L.hopv*.04,-Math.cos(L.yaw)*L.v*.35);
   if(this.pop){const q=this.pop;q.t+=dt*2.6;const x=Math.min(1,q.t),e=x>=1?1:1-Math.pow(1-x,3)*Math.cos(x*7.5),A=this.c.A;A.bones.forEach((b,i)=>{if(i&&q.s.has(b.part)){let r=b.part;while(q.root[r]!==r&&A.insts[r].pi>=0)r=A.insts[r].pi;const I=A.insts[r],o=add(mv(L.R[I.pb],sub(I.M.t,A.bones[I.pb].p)),L.P[I.pb]);L.P[i]=lerp(o,L.P[i],e);L.R[i]=L.R[i].map(v=>v*Math.max(.02,e))}});if(x>=1)this.pop=null}
+  if(C&&C.pose)C.pose(L);
   L.apply(this.c.sk);if(this.c.sk.bones.length){this.c.sk.update()}
   this.fx.feed(dt,this.c.A,this.c.B,L,this.pairs||[]);this.fx.step(dt);this.fx.m.material.uniforms.uT.value=this.t;
   if(this.glowAt){const I=this.glowAt,p=add(mv(L.R[I.pb],sub(I.M.t,this.c.A.bones[I.pb].p)),L.P[I.pb]);v.glow.position.set(p[0],p[1]+.75,p[2]+.5);v.glow.intensity=(1.3+.35*Math.sin(this.t*11)*Math.sin(this.t*7.3))*(I.p.el?I.p.ea+.3:.9)}else v.glow.intensity=0;
   this.flash=Math.max(0,(this.flash||0)-dt*2.2);v.grade.uniforms.flash.value=this.flash>0?Math.pow(this.flash,2)*(Math.sin(this.t*70)>-.2?1:.2):0;
+  if(C){C.cam(v.cam,dt);if(C.draw)v.render(this.t);return}
   if(this.fly)this.wing(dt);
   if(this.alive||this.sink>.02){const T=new THREE.Vector3(L.pos[0],v.ctl.target.y,L.pos[2]),k=1-Math.exp(-2.2*dt),d=T.sub(v.ctl.target).multiplyScalar(k);v.ctl.target.add(d);v.cam.position.add(d)}
   this.glide(dt,1);v.render(this.t)}

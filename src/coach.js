@@ -1,7 +1,7 @@
 // The help at work: the walkthrough, the guide, settings, tips and New marks. The words are all in help.js.
 import {GUIDE,STEPS,TIPS,REV} from './help.js';import {PARTS} from './parts.js';
 export function Help(L){const{$,h,I,ic,store,E}=L,phone=L.phone,card=$('#coach'),ring=$('#ring');
- const S={get G(){return L.G},get sel(){return L.sel},get tool(){return L.tool},get shelf(){return L.shelf},get alive(){return L.alive},get phone(){return phone()},open:t=>L.open(t),choose:id=>L.choose(id??null,true),cat:p=>PARTS[p.type].cat,count:c=>L.G.parts.filter(p=>PARTS[p.type].cat===c).length,first:c=>(L.G.parts.find(p=>PARTS[p.type].cat===c)||{}).id,kept:()=>L.saves.some(s=>s.g.name===L.G.name),changed:k=>was!==null&&look(k)!==was[k]};
+ const S={view:v=>L.view(v),get G(){return L.G},get sel(){return L.sel},get tool(){return L.tool},get shelf(){return L.shelf},get alive(){return L.alive},get phone(){return phone()},open:t=>L.open(t),choose:id=>L.choose(id??null,true),cat:p=>PARTS[p.type].cat,count:c=>L.G.parts.filter(p=>PARTS[p.type].cat===c).length,first:c=>(L.G.parts.find(p=>PARTS[p.type].cat===c)||{}).id,kept:()=>L.saves.some(s=>s.g.name===L.G.name),changed:k=>was!==null&&look(k)!==was[k]};
  // what each kind of change looks like, so a step can tell that something happened. Parts added meanwhile do not count.
  const KEY={shape:['scale','len','thick','bend','twist','yaw','pitch','roll','lump','s','dir','nodes','fur','type'],color:p=>[p.skin.c1,p.skin.c2,p.skin.c3,p.skin.pat,p.skin.ps,p.claw,p.gum,p.tooth,p.metal,p.iris],skin:p=>p.skin.id,spine:['nodes'],join:p=>p.join};
  let was=null,had=null;const look=k=>k==='name'?L.G.name:JSON.stringify(L.G.parts.filter(p=>had.has(p.id)).map(p=>typeof KEY[k]==='function'?KEY[k](p):KEY[k].map(q=>p[q])));
@@ -38,7 +38,7 @@ export function Help(L){const{$,h,I,ic,store,E}=L,phone=L.phone,card=$('#coach')
  const dots=()=>{for(const b of $('#rail').children)b.classList.toggle('new',GUIDE.some(g=>g.tool===b.dataset.t&&isNew(g)));const c=$('#acts [aria-label=Settings]');c&&c.classList.toggle('new',GUIDE.some(g=>!g.tool&&isNew(g)))};
  /* ---- the guide ---- */
  let page=null;
- const rows=g=>g.text.map(t=>t.mouse?t[phone()?'touch':'mouse']:t),words=g=>(g.title+' '+rows(g).flat().join(' ')).toLowerCase();
+ const rows=g=>g.text.map(t=>t.mouse?t[phone()?'touch':'mouse']:t).filter(Boolean),words=g=>(g.title+' '+rows(g).flat().join(' ')).toLowerCase();
  function guide(id=null,q=''){page=id;const list=h('div',{class:'gl'}),art=h('article',{class:'ga',tabindex:'-1'}),box=h('input',{type:'search',placeholder:'Search the guide','aria-label':'Search the guide',value:q,oninput:()=>{page=phone()?null:page;fill()}}),el=h('div',{class:'sheet guide',role:'dialog','aria-modal':'true','aria-label':'Guide'},h('div',{class:'gs'},h('h2',{},'Guide'),box,list),art);
   const pick=k=>{page=k;fill();art.scrollTop=0;if(phone())art.focus({preventScroll:true})};
   const fill=()=>{const w=box.value.toLowerCase().split(/\s+/).filter(Boolean),hit=GUIDE.filter(g=>w.every(k=>words(g).includes(k)));hit.sort((a,b)=>w.length?w.some(k=>b.title.toLowerCase().includes(k))-w.some(k=>a.title.toLowerCase().includes(k)):0);let gr=null;
@@ -48,7 +48,7 @@ export function Help(L){const{$,h,I,ic,store,E}=L,phone=L.phone,card=$('#coach')
   fill();L.modal(el,{pause:true});const c=el.querySelector('.gi[aria-current]');phone()?art.focus({preventScroll:true}):c&&c.focus()}
  const prose=r=>{const o=[];let dl=null;for(const t of r)if(Array.isArray(t)){if(!dl)o.push(dl=h('dl',{}));dl.append(h('div',{},h('dt',{},t[0]),h('dd',{},t[1])))}else{dl=null;o.push(h('p',{},t))}return o};
  function show(g){const o=g.show;L.shut();if(mode==='tour')leave();if(o.tool!=='pen'&&E.pen.on)L.penOff();
-  if(o.tool==='pen')L.penOn();if(o.cat)L.shelf=o.cat;if(o.sel){L.scoped();S.choose(o.sel==='part'?S.first('head')??(L.G.parts[1]||L.G.parts[0]).id:L.G.parts[0].id)}L.open(o.tool||null);mode='show';aim=()=>o.at;spot='';next=0;$('#app').classList.add('coached');
+  if(o.tool==='pen')L.penOn();if(o.cat)L.shelf=o.cat;if(o.sel){L.scoped();S.choose(o.sel==='part'?S.first('head')??(L.G.parts[1]||L.G.parts[0]).id:L.G.parts[0].id)}L.open(o.tool||null);if(o.tool==='shape')L.view(o.view||'sliders');mode='show';aim=()=>o.at;spot='';next=0;$('#app').classList.add('coached');
   put('Guide: '+g.title,h('div',{class:'ch'},h('small',{},g.title)),h('p',{'aria-live':'polite'},o.say),h('div',{class:'btns'},btn('Back to the guide',()=>{close();guide(g.id)}),btn('Got it',close,'btn pri')))}
  /* ---- settings ---- */
  const sw=(t,d,get,set)=>{const b=h('button',{class:'sw2',role:'switch','aria-checked':String(!!get()),onclick:()=>{set(!get());b.setAttribute('aria-checked',String(!!get()))}},h('span',{},h('b',{},t),d&&h('small',{},d)),h('i',{}));return b};
@@ -58,11 +58,12 @@ export function Help(L){const{$,h,I,ic,store,E}=L,phone=L.phone,card=$('#coach')
  const tipText=t=>{const v=TIPS[t];return v&&(v.mouse?v[phone()?'touch':'mouse']:v)};let tipping=null;
  const tipDone=()=>{if(tipping){store.set('tipped',[...new Set([...store.get('tipped',[]),tipping])]);tipping=null}};
  function tip(t){if(mode||!store.get('tips',true)||!TIPS[t]||store.get('tipped',[]).includes(t))return null;tipping=t;const g=GUIDE.find(g=>g.tool===t);return h('div',{class:'tip'},h('p',{},tipText(t)+' ',g&&h('button',{class:'link',onclick:()=>guide(g.id)},'More about '+g.title)),h('button',{title:'Close this tip','aria-label':'Close this tip',html:I(ic.x,16),onclick:()=>{tipDone();L.panel()}}))}
- function opened(t,from){if(from!==t)tipDone();if(t)saw(g=>g.tool===t)}
+ function opened(t,from){if(from!==t)tipDone();if(t)saw(g=>g.tool===t&&!g.view);if(t==='shape')viewed(L.now())}
+ const viewed=v=>saw(g=>g.view===v),fresh=v=>GUIDE.some(g=>g.view===v&&isNew(g));
  /* ---- the first minute ---- */
  function welcome(){const stay=h('input',{type:'checkbox',checked:true}),g=L.G.name,own=!L.stock(L.G),end=f=>()=>{L.shut();f()};L.modal(h('div',{class:'sheet wel',role:'dialog','aria-modal':'true','aria-label':'Welcome'},h('h2',{},'Unnatural Selection'),h('p',{},'A laboratory for creatures that should not exist. Take any head, limb, skin or element, and join them however you like.'),
    h('div',{class:'btns col'},btn('Show me how',end(start),'btn pri'),btn(own?`Carry on with ${g}`:'Start with this chimera',end(()=>L.open('parts'))),btn('Surprise me',end(L.surprise))),h('p',{class:'fine'},'Show me how builds a first creature with you. It takes about three minutes, and you can leave at any point.'),h('label',{class:'again'},stay,'Don\u2019t show this when I start')),{done:()=>store.set('met',stay.checked?1:0)})}
  function offer(){mode='offer';const no=()=>{store.set('met',1);close()};put('Welcome',h('p',{},'Somebody sent you this creature. It is yours to change.'),h('div',{class:'btns'},btn('Show me how',()=>{store.set('met',1);start()},'btn pri'),btn('Look around',no)))}
  function tick(){if(!mode||mode==='offer'||mode==='end')return;const t=performance.now();if(mode==='show'){point(aim(S));if(t-t0>400){t0=t;fit()}return}
   point(met&&!STEPS[step].auto?null:aim(S));if(t-t0<140)return;t0=t;const o=STEPS[step];if(!met&&o.done(S)&&!L.busy()){met=true;L.play('egg');draw();if(o.auto&&!early)next=t+(o.wait||1500)}else if(next&&t>next&&$('#modal').hidden){next=0;go(step+1)}}
- return{tick,start,resume,drop,guide,settings,welcome,offer,tip,opened,dots,fit,close,get pad(){return pad},get mode(){return mode},get step(){return step}}}
+ return{viewed,fresh,tick,start,resume,drop,guide,settings,welcome,offer,tip,opened,dots,fit,close,get pad(){return pad},get mode(){return mode},get step(){return step}}}

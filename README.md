@@ -4,6 +4,28 @@ A 3D laboratory for building chimeras. Take any body, head, limb, wing, tail or 
 
 **[Play it here](https://geoff-maddock.github.io/unnatural-selection/)**
 
+[![Night Trawler, an anglerfish on striped tentacles, dripping slime on a brass laboratory table](docs/share.jpg)](https://geoff-maddock.github.io/unnatural-selection/)
+
+## Things that have been built
+
+| | | |
+| --- | --- | --- |
+| ![Leobeast: a lion's head with its brain showing, a green fish's body, one human hand and a peacock's tail](docs/leobeast.jpg) | ![Landlord: a snail with a grinning human head, a chimney and a shell held on with slime](docs/landlord.jpg) | ![Lampmoth: a desk lamp for a head, moth wings and piston legs](docs/lampmoth.jpg) |
+| **Leobeast**, one press of Surprise me | **Landlord**, a starter | **Lampmoth**, one press of Surprise me |
+| ![Crocaero: a horned wooden crocodile head, a feathered body, a turtle on its back and red elephant legs](docs/crocaero.jpg) | ![Hothouse: a cactus with two flytrap heads, a sunflower that has an eye, and fern wings](docs/hothouse.jpg) | ![Anglerling: an anglerfish and a goat sharing a pink body, with cutlery along the spine and a candelabra](docs/anglerling.jpg) |
+| **Crocaero**, one press of Surprise me | **Hothouse**, a starter | **Anglerling**, one press of Surprise me |
+| ![Chimera: lion, goat and snake with bolted bat wings](docs/chimera.jpg) | ![Vitrine: a goat of clear flesh with its bones and organs showing](docs/vitrine.jpg) | ![Night Trawler seen from the side](docs/night-trawler.jpg) |
+| **Chimera**, the original | **Vitrine**, clear flesh and organs | **Night Trawler**, a starter |
+
+## The lab
+
+| | |
+| --- | --- |
+| ![The shelf of heads beside a chimera on the table](docs/lab-parts.jpg) | ![A diagram of how a hippogriff's parts are joined](docs/lab-shape.jpg) |
+| Take parts off the shelf | See how they connect, and move them |
+| ![Four creatures meeting in a ring with a brass fence](docs/lab-pen.jpg) | ![The Video panel beside a close-up of a flytrap creature](docs/lab-video.jpg) |
+| Let them loose together in the Pen | Film them |
+
 `npm install && npm run build` writes `index.html`, a single file that opens straight from disk. GitHub Pages serves that file from `main`, so build before you commit, and every push to `main` updates the game.
 
 Creatures are kept in your browser. The cabinet can copy any of them as a code to paste somewhere else.
@@ -26,6 +48,7 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 | `sound.js` | Lab noises, and a voice made from the creature's heads and size |
 | `help.js`, `coach.js` | The words of the help, and the walkthrough, guide, settings and tips that show them |
 | `export.js` | GLB with a skeleton, STL for printing |
+| `film.js`, `films.js`, `pack.js` | Videos: the recorder and its panel, the six films, and the MP4, WebM and GIF writers |
 | `main.js`, `style.css` | The lab itself |
 
 ## Adding a part
@@ -33,6 +56,12 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 Add an entry in `parts.js`, then `npm run shelf` to photograph the shelf again (needs Playwright), then build.
 
 Parts that were never animals go in `strange.js`, with a `kind` (`plant`, `furniture`, `instrument` or `kitchen`). The kind gives them their heading in the Parts panel and their notes, and lets the Household mood pick them. Hard and thin pieces such as strings, tines and petals are drawn as solid shapes on top of the skin, each in a color zone: 1 second color, 3 dark, 4 ivory, 5 metal. All of them can be changed in the Color panel. A leg that doesn't reach its full length when standing says so with `reach`. `node tests/strange.cjs [desktop|phone]` tries them with real clicks.
+
+## The views under Shape
+
+`src/views.js` draws the row at the top of Shape and four of its five views: the diagram (`tree`), the list, the flat map and the sizes. The sliders are still in `main.js`. What they do to a creature is in `src/rig.js`, which knows nothing about the page: `refuse` says why a part cannot go somewhere, `put` and `swap` move parts and keep their size, `split` turns a pair into a left and a right (`flip` marks the mirrored one), and `slide` turns a point on the flat map into a place on the host, with snapping. In the diagram, `plan` lays the cards out by where each part really sits, and wide rows are split.
+
+Parts can carry `lock` and `hide`, which are saved and shared. `held` in `genome.js` says whether chance has to leave a part alone, and `keepLocked` carries locked parts over to a new random creature. `veil` in `assemble.js` leaves out what is hidden. Show alone is `only` on the engine and is never saved. `node tests/hide.mjs` checks these without a browser, and `node tests/views.cjs [desktop|phone] [tree|list|map|care]` works through the views by hand.
 
 ## Adding a feature
 
@@ -42,7 +71,19 @@ Update the in-game help in the same change. All of its words are in `src/help.js
 
 `node tests/help.cjs [desktop|phone] [cover|walk|walk2|leave|start|again]` checks the help and goes through the walkthrough by hand.
 
+`node tests/keep.cjs [phone]` checks keeping, saving over and Keep as new.
+
 `node tests/hands.cjs` and `node tests/hands.cjs phone` play the built page with a mouse and with touch. `node tests/ui.cjs W H out.png 'code'` takes staged screenshots. `node tests/many.mjs` builds many random creatures and looks for broken geometry.
+
+`node tests/film.cjs [desktop|phone] [play|save|undo]` runs every film to its end, saves real files and checks them, and checks that nothing about the creature or the lab has changed afterward.
+
+## Videos
+
+The Video tool plays a film on the stage, then draws it again frame by frame into a file, so a slow computer takes longer but drops nothing. `film.js` holds `Reel`, the clock a film runs on: `shot` places the camera, `cue` does something once, `each` does something every step, `text` puts words over the picture, and `undo` puts things back. A film in `films.js` is a function that fills in a reel. To add one, give it an entry in `FILMS`, a function, and a line in the help. Sounds are written down while the frames are drawn (`S.tape` in `sound.js`) and mixed afterward. MP4 and WebM are encoded by the browser and wrapped by [mediabunny](https://mediabunny.dev) (MPL-2.0). GIFs are written by `pack.js`.
+
+## Pictures and link previews
+
+The pictures above are in `docs/`. `node tests/photos.cjs [name ...]` takes them again from the built page (needs Python with Pillow). `docs/share.jpg` is the picture shown when somebody shares the link. It is named in the `og:` and `twitter:` tags and in the JSON-LD at the top of `src/index.html`, with full addresses, because sites that show previews don't follow relative ones.
 
 ## The Pen
 

@@ -6,6 +6,8 @@ const wrap=a=>a-Math.round(a/(2*Math.PI))*2*Math.PI;
 const slow=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
 export class Life{
  constructor(){this.pos=[0,0,0];this.yaw=0;this.v=0;this.t=0;this.goal=null;this.alive=0;this.want=0;this.mood='idle';this.look=[0,0,0];this.blink=1.5;this.bl=0;this.hop=0;this.hopv=0;this.chew=0;this.shake=0;this.S=1;this.pace=1;this.face=null;this.kv=[0,0];this.po={dip:0,crouch:0,rear:0,lunge:0,wag:0,shut:0};this.aim={...this.po}}
+ // as it was on the table before anything happened
+ reset(){const A=this.A,S=this.S;Object.assign(this,new Life());this.step=0;this.S=S;if(A)this.set(A)}
  rest(){this.goal=null;this.face=null;this.pace=1;for(const k in this.aim)this.aim[k]=0}
  set(A,keep){const o=this.A;this.A=A;const n=A.bones.length;this.R=Array.from({length:n},I3);this.P=A.bones.map(b=>[...b.p]);this.kid=A.bones.map(()=>[]);A.bones.forEach((b,i)=>{if(b.par>=0)this.kid[b.par].push(i)});
   // parents always come first, so one pass is enough
@@ -38,7 +40,7 @@ export class Life{
    const s=this.sp.get(i);if(s){const k=s.i-s.s.mid;if(k){const u=Math.abs(k)/s.n;let w=0,v=0;if(this.slither&&!fl){w=Math.sin(t*(1.4+2.6*go)-s.i*1.05)*(.035+.17*go)*(k<0?1:.45)}else w=Math.sin(cyc*6.283-s.i*.8)*.035*go*Math.sign(k);v=Math.sin(t*1.9+s.i*.4)*.008;if(fl)w+=Math.sin(t*2.6-s.i*.9)*.05*(.4+a);Q=mm(Rp,mm(ry(w),rx(v)))}}
    const h=this.nk.get(i);if(h){const o=h.i?Math.sin(t*.7+h.i*2.1)*.25*a:0;Q=mm(Rp,mm(ry((this.look[0]*(h.i%2?-.6:1)+o)*h.w+Math.sin(t*.6+h.i)*.03),rx((this.look[1]+po.dip*1.1-po.rear*.25+Math.sin(t*.83+h.i)*.05+Math.sin(cyc*12.566+1)*.03*go)*h.w)))}
    const j=this.jaw.get(i);if(j){const ch=Math.max(0,Math.sin(t*13))*this.chew*.35+this.mouthT*.3+(.5+.5*Math.sin(t*.9))*.03*a;Q=j.lid?mm(Rp,rx(-ch*.55)):j.side?mm(Rp,rz((A.insts[j.part].m?1:-1)*ch*.8)):mm(Rp,rx(ch*(j.small?.35:1)))}
-   const l=this.ld.get(i);if(l){const an=lid*l.open*1.05;Q=mm(Rp,rotAxis(l.ax,-an*(l.refl>0?1:-1)))}
+   const l=this.ld.get(i);if(l){const an=lid*l.open*1.18,e=1+.06*lid;Q=mm(Rp,rotAxis(l.ax,an*(l.refl>0?1:-1))).map(v=>v*e)}
    if(this.bt.has(i)){const q=(t*(1.2+go))%1,e=1+.1*Math.exp(-q*9)+.06*Math.exp(-Math.abs(q-.25)*16);Q=Rp.map(v=>v*e)}
    const ky=this.ky.get(i);if(ky)Q=mm(Rp,rotAxis(norm(ky.ax),t*(1+2*a)*(.4+a)*(ky.sp||1)));if(this.br.has(i)){const e=1+(.045+.05*go)*Math.sin(t*(1.9+2.2*go));Q=Rp.map(v=>v*e)}
    const w=this.wg.get(i);if(w){const sd=B[i].p[0]>=0?1:-1,k=w.w.kind;if(k==='rotor')Q=mm(Rp,rotAxis(norm(w.w.ax),t*(1+22*a)*sd));else{const fast=k==='insect',amp=fast?mix(.05,.55,a):k==='fin'?.14:mix(.04,fl?.5:.22+.3*this.hop*3,a),f=fast?mix(3,34,a*(fl?1:.4+go*.4)):k==='fin'?3:mix(1.6,fl?5.2:2.6,a);const q=Math.sin(t*f-w.i*.7);const open=w.i===0?0:0;Q=mm(Rp,mm(rz(sd*(q*amp*(w.i?.55:1)+open)),ry(sd*(w.i?.1*q*a:0))))}}
