@@ -1,5 +1,5 @@
 // Labels, field notes and the people who write in asking for things
-import {PARTS} from './parts.js';import {SKINS,ELEMENTS,MEET} from './skins.js';import {JOINS} from './joins.js';import {traits,part,kidsOf,count} from './genome.js';import {rng,hash} from './vec.js';import {SERUMS,MIX,mixes,travel,dosed,clearOf} from './serums.js';
+import {WEAR} from './clothes.js';import {PARTS} from './parts.js';import {SKINS,ELEMENTS,MEET} from './skins.js';import {JOINS} from './joins.js';import {traits,part,kidsOf,count} from './genome.js';import {rng,hash} from './vec.js';import {SERUMS,MIX,mixes,travel,dosed,clearOf} from './serums.js';
 export const TRAIT={might:'Might',speed:'Speed',grace:'Grace',bite:'Bite',dread:'Dread',charm:'Charm',wit:'Wit',armor:'Armor',fly:'Flight',swim:'Swimming',climb:'Climbing',venom:'Venom',stench:'Stench',glow:'Glow',slime:'Slime'};
 export const num=n=>['no','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'][n]||String(n);
 const Cap=s=>s[0].toUpperCase()+s.slice(1),pl=(n,w)=>num(n)+' '+w+(n===1?'':'s');
@@ -15,8 +15,9 @@ export function notes(G){const x=traits(G),r=rng(hash(G.name+G.parts.length)),pi
  if(x.heads>1)o.push(pick(['The heads vote on where to go.','The heads are not on speaking terms.','One head sleeps while the other one worries.']));else if(!x.heads)o.push(pick(['It has no head and does not seem to miss it.','Which end is the front is a matter of opinion.']));
  if(x.wings&&T.fly>=4)o.push(pick(['Flies well, lands badly.','Gone by morning if the skylight is open.']));else if(x.wings)o.push(pick(['The wings are for show.','It has wings, and believes in them more than it should.']));
  if(T.charm>=5)o.push(pick(['Leans on visitors.','Will follow anyone home.']));if(T.dread>=6)o.push(pick(['Dogs cross the road.','The night porter has given notice.','Best introduced slowly.']));if(T.stench>=3)o.push('Keep downwind.');if(T.wit>=5)o.push(pick(['It has read your notes.','It undoes latches.']));if(T.slime>=4)o.push('Mop provided.');if(T.armor>=5)o.push('Blunted two saws.');
- if(x.joins.length>=4)o.push('Do not leave near a loose thread.');else if(x.joins.length===0&&G.parts.length>4)o.push('Not a stitch on it. Looks born that way.');
- return o.slice(0,L.length?8:6)}
+ const on=G.wearOff?[]:G.wear||[];if(x.joins.length>=4)o.push('Do not leave near a loose thread.');else if(!on.length&&x.joins.length===0&&G.parts.length>4)o.push('Not a stitch on it. Looks born that way.');
+ const out=o.slice(0,L.length?8:6);if(on.length){const q=rng(hash(G.name)+on.length),n=WEAR[on[q()*on.length|0].k].name.toLowerCase();out.push([`Asked for the ${n} by name.`,`Nobody may touch the ${n}.`,`Sleeps in the ${n}.`,`Very particular about the ${n}.`][q()*4|0])}
+ return out}
 const has=(G,f)=>G.parts.some(p=>f(p,PARTS[p.type]));const cnt=(G,f)=>{const n=count(G);let s=0;for(const p of G.parts)if(f(p,PARTS[p.type]))s+=n.get(p.id);return s};
 // each order: who, what they wrote, what it takes
 export const ORDERS=[

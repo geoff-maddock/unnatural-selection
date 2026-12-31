@@ -17,7 +17,10 @@ export function Wardrobe({h,I,ic,E,phone,play,say,panel,chips,slider,store,seed,
  const near=(k,id)=>{const s=spots(k);if(id==null||!s.length)return null;for(let p=part(id);p;p=part(p.parent))if(s.includes(p.id))return p.id;const Q=[id];for(let i=0;i<Q.length;i++)for(const p of g().parts)if(p.parent===Q[i]){if(s.includes(p.id))return p.id;Q.push(p.id)}return null};
  const where_=w=>{const i=onto(A(),w);if(!i.length)return'Nowhere to go just now';const n=pn(A().insts[i[0]].p.id),ids=new Set(i.map(j=>A().insts[j].p.id));return ids.size>1?`On ${i.length} parts`:`On the ${n.toLowerCase()}`};
  function on(k,id){const s=spots(k);if(!s.length){say(`There is nothing to put ${WEAR[k].name.toLowerCase()} on.`);return}const G=g(),at=s.length>1?near(k,id):null,w=piece(G,k,seed(),at!=null?{at}:{}),t=new Set(onto(A(),w).map(i=>A().insts[i].p.id)),old=L().filter(x=>slot(x.k)===slot(k)&&onto(A(),x).some(i=>t.has(A().insts[i].p.id)));
-  if(!old.length&&L().length>=24){say('That is as much as it can carry.');return}G.wear=[...L().filter(x=>!old.includes(x)),w];delete G.wearOff;cur=w.id;play('join','stitched');show();panel()}
+  if(!old.length&&L().length>=24){say('That is as much as it can carry.');return}
+  // boots on every foot, and now a sock on one: the other feet keep their boots
+  const rest=[];if(at!=null)for(const x of old)if(x.at==null&&WEAR[x.k].every)for(const q of new Set(onto(A(),x).map(i=>A().insts[i].p.id)))if(!t.has(q)&&L().length+rest.length<23)rest.push({...x,at:q});let nid=w.id;for(const x of rest)x.id=++nid;
+  G.wear=[...L().filter(x=>!old.includes(x)),...rest,w];delete G.wearOff;cur=w.id;play('join','stitched');show();panel()}
  const off=w=>{const G=g();G.wear=L().filter(x=>x!==w);if(!G.wear.length){delete G.wear;delete G.wearOff}if(cur===w.id)cur=null;play('cut');show();panel()};
  const dressIt=k=>{style=k;outfit(g(),A(),k,seed());cur=null;play('join','stitched');show();panel();if(!L().length)say('There is nothing on it to dress.')};
  const newToo=()=>store.get('dressnew',false);
