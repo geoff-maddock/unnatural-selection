@@ -18,9 +18,14 @@ A 3D laboratory for building chimeras. Take any body, head, limb, wing, tail or 
 | **Chimera**, the original | **Vitrine**, clear flesh and organs | **Night Trawler**, a starter |
 | ![Hydra: five snake heads on one scaly green body](docs/hydra.jpg) | ![Dragon: red scales, horns and wide bat wings](docs/dragon.jpg) | ![The Dreamer Below: an octopus-headed figure with wings and claws](docs/dreamer.jpg) |
 | **Hydra**, one of sixteen starter monsters | **Dragon**, a starter monster | **The Dreamer Below**, a starter monster |
-
+| ![A tiger standing, with black stripes on orange](docs/tiger.jpg) | ![A bay horse with a black mane and tail](docs/horse.jpg) | ![An eagle owl with orange eyes and ear tufts](docs/owl.jpg) |
+| **Tiger**, one of thirty real animals | **Horse**, before anybody does anything to it | **Owl**, a real animal |
+| ![A red fox with black legs and a white-tipped tail](docs/fox.jpg) | ![A lion with a full mane](docs/lion.jpg) | ![A monarch butterfly with orange wings](docs/butterfly.jpg) |
+| **Fox**, a real animal | **Lion**, a real animal | **Butterfly**, a real animal |
 | ![Griffin in a crown, a yellow cape, pearls and bird-sized slippers](docs/worn-griffin.jpg) | ![Minotaur in a boater and a jumper, holding a parasol](docs/worn-minotaur.jpg) | ![Chimera in a fez, a ruff, a waistcoat and a red nose](docs/worn-chimera.jpg) |
 | **Griffin**, dressed as Royalty | **Minotaur**, off to the Seaside | **Chimera**, joined the Circus |
+| ![Griffin painted as a night sky with a purple cloud and glowing stars](docs/painted-griffin.jpg) | ![Hydra covered in handprints, a sun and a smile](docs/painted-hydra.jpg) | ![Chimera painted black with a glowing skeleton](docs/painted-chimera.jpg) |
+| **Griffin**, painted as a Night sky | **Hydra**, covered in Finger paints | **Chimera**, painted as a Skeleton |
 
 ## The lab
 
@@ -30,8 +35,8 @@ A 3D laboratory for building chimeras. Take any body, head, limb, wing, tail or 
 | Take parts off the shelf | See how they connect, and move them |
 | ![Four creatures meeting in a ring with a brass fence](docs/lab-pen.jpg) | ![The Video panel beside a close-up of a flytrap creature](docs/lab-video.jpg) |
 | Let them loose together in the Pen | Film them |
-| ![The Wardrobe beside a hippogriff in a bowler, necktie and boots](docs/lab-wardrobe.jpg) | |
-| Dress them, if you like | |
+| ![The Wardrobe beside a hippogriff in a bowler, necktie and boots](docs/lab-wardrobe.jpg) | ![The Paint panel with twenty stamps beside a hippogriff painted with flowers](docs/lab-paint.jpg) |
+| Dress them, if you like | Paint on them, by hand or with a design |
 
 `npm install && npm run build` writes `index.html`, a single file that opens straight from disk. GitHub Pages serves that file from `main`, so build before you commit, and every push to `main` updates the game.
 
@@ -45,11 +50,13 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 | --- | --- |
 | `parts.js` | The shelf: every part, built from bones, flesh, horn and feathers |
 | `monsters.js` | The starter monsters in the Cabinet, from Dragon to Old Stump |
+| `animals.js`, `wild.js` | Thirty real animals in the Cabinet, from Dog to Butterfly, and the parts shaped for them |
 | `strange.js` | More of the shelf: the parts that were never animals |
 | `skins.js`, `gl.js` | Skins, patterns, elements, and the shader that paints them |
 | `joins.js` | Fourteen ways to attach things |
 | `organs.js` | Hearts, lungs, a goldfish and the rest, and the bones inside clear flesh |
 | `serums.js` | Mutations: how far a dose travels through the joins, and what grows because of it |
+| `paint.js`, `stamps.js`, `painter.js` | Painting on skin: strokes and how they are laid on, the stamps, and the Paint panel with its ready-made designs |
 | `wear.js`, `clothes.js`, `wardrobe.js` | Clothes: how a body is measured and cloth is cut to it, the pieces and outfits, and the Wardrobe panel |
 | `anim.js`, `fx.js` | Walking, flapping, looking about, flames, drips and sparks |
 | `plates.js`, `gif.js` | Engraving, bestiary page, card, sprite sheet, X-ray, sticker |
@@ -65,6 +72,8 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 Add an entry in `parts.js`, then `npm run shelf` to photograph the shelf again (needs Playwright), then build.
 
 Parts that were never animals go in `strange.js`, with a `kind` (`plant`, `furniture`, `instrument` or `kitchen`). The kind gives them their heading in the Parts panel and their notes, and lets the Household mood pick them. Hard and thin pieces such as strings, tines and petals are drawn as solid shapes on top of the skin, each in a color zone: 1 second color, 3 dark, 4 ivory, 5 metal. All of them can be changed in the Color panel. A leg that doesn't reach its full length when standing says so with `reach`. `node tests/strange.cjs [desktop|phone]` tries them with real clicks.
+
+To add a real animal, add a line to `animals.js`: its name, a note, how it is put together, and its Latin name. `breed` in `genome.js` recognizes one that has not been changed, so its notes and tag say what it really is until somebody operates on it.
 
 ## The views under Shape
 
@@ -89,6 +98,14 @@ Update the in-game help in the same change. All of its words are in `src/help.js
 `node tests/hands.cjs` and `node tests/hands.cjs phone` play the built page with a mouse and with touch. `node tests/ui.cjs W H out.png 'code'` takes staged screenshots. `node tests/many.mjs` builds many random creatures and looks for broken geometry.
 
 `node tests/film.cjs [desktop|phone] [play|save|undo]` runs every film to its end, saves real files and checks them, and checks that nothing about the creature or the lab has changed afterward.
+
+## Paint
+
+`part.paint` is a list of strokes: the tool, colors, finish and size, and the points it went through. A point is kept as how far along the part it was and how far out, so paint stays put when the part is moved, stretched or bent, and a whole design fits in a link. `Paint` in `paint.js` lays the strokes into a grid of small cubes that only exist where there is paint, each part having its own, so paint never leaks from a wing onto the flank behind it. The shader looks each spot up in that grid (`coat` in `gl.js`), which is why fur, feathers, scales and clear flesh all take paint the same way. Drawing by hand updates only the cubes under the brush. A whole part in one color takes no cubes at all.
+
+To add a stamp, add a line to `stamps.js`. To add a design, add a block to `design` in `painter.js` and its name to `DESIGNS`.
+
+`node tests/paint.cjs [phone]` tries every brush and design by hand, then undo, reshaping, links and saved models.
 
 ## Clothes
 
