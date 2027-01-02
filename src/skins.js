@@ -43,9 +43,10 @@ export const SKINS={
  clear:{name:'Clear flesh',g:'Unnatural',m:35,c:['#bfe0dc','#6fa8b0','#eafaf6']},
  // used by certain parts, not offered on the shelf
  veined:{name:'Veined membrane',m:33,c:['#bfe0d8','#1f3a3a','#8fd0c0'],hidden:1},
+ pane:{name:'Veined wing dust',m:39,c:['#e07a1a','#120c0a','#fbf4e4'],hidden:1},
  dust:{name:'Wing dust',m:34,c:['#b0713f','#3b1f18','#f0d9a8'],hidden:1},
 };
-export const PATTERNS={none:'Plain',counter:'Pale belly',gradient:'Fade to tip',tip:'Dipped tip',stripes:'Stripes',bands:'Bands',rings:'Thin rings',spots:'Spots',rosette:'Rosettes',reticulate:'Giraffe net',speckle:'Speckles',blotch:'Blotches',marble:'Marbled',veins:'Veins',eyespot:'Eyespots'};
+export const PATTERNS={none:'Plain',counter:'Pale belly',gradient:'Fade to tip',tip:'Dipped tip',stripes:'Stripes',bands:'Bands',rings:'Thin rings',spots:'Spots',rosette:'Rosettes',reticulate:'Giraffe net',speckle:'Speckles',blotch:'Blotches',marble:'Marbled',veins:'Veins',eyespot:'Eyespots',bib:'Pale front',mask:'Pale below and before'};
 export const PAT=Object.fromEntries(Object.keys(PATTERNS).map((k,i)=>[k,i]));
 export const ELEMENTS={
  fire:{name:'Fire',c:'#ff6a1a',note:'Glowing cracks, embers and flame'},

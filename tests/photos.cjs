@@ -14,6 +14,13 @@ const ALONE={
  dragon:{who:'dragon',az:.7,el:.12,k:.8},
  dreamer:{who:'dreamer',az:.45,el:.08,k:.78},
  vitrine:{who:'vitrine',az:1.0,el:.1,k:.78},
+ // real animals
+ tiger:{who:'tiger',az:.75,el:.1,k:.8,side:.09},
+ horse:{who:'horse',az:.95,el:.08,k:.78},
+ owl:{who:'owl',az:.45,el:.08,k:.84},
+ butterfly:{who:'butterfly',az:.8,el:.16,k:.78},
+ fox:{who:'fox',az:.8,el:.1,k:.8,side:.09},
+ lion:{who:'lion',az:.6,el:.08,k:.78},
  // dressed from the Wardrobe
  'worn-griffin':{who:'griffin',out:'royalty',az:.75,el:.12,k:.72},
  'worn-minotaur':{who:'minotaur',out:'seaside',az:.35,el:.08,k:.84},

@@ -18,7 +18,10 @@ A 3D laboratory for building chimeras. Take any body, head, limb, wing, tail or 
 | **Chimera**, the original | **Vitrine**, clear flesh and organs | **Night Trawler**, a starter |
 | ![Hydra: five snake heads on one scaly green body](docs/hydra.jpg) | ![Dragon: red scales, horns and wide bat wings](docs/dragon.jpg) | ![The Dreamer Below: an octopus-headed figure with wings and claws](docs/dreamer.jpg) |
 | **Hydra**, one of sixteen starter monsters | **Dragon**, a starter monster | **The Dreamer Below**, a starter monster |
-
+| ![A tiger standing, with black stripes on orange](docs/tiger.jpg) | ![A bay horse with a black mane and tail](docs/horse.jpg) | ![An eagle owl with orange eyes and ear tufts](docs/owl.jpg) |
+| **Tiger**, one of thirty real animals | **Horse**, before anybody does anything to it | **Owl**, a real animal |
+| ![A red fox with black legs and a white-tipped tail](docs/fox.jpg) | ![A lion with a full mane](docs/lion.jpg) | ![A monarch butterfly with orange wings](docs/butterfly.jpg) |
+| **Fox**, a real animal | **Lion**, a real animal | **Butterfly**, a real animal |
 | ![Griffin in a crown, a yellow cape, pearls and bird-sized slippers](docs/worn-griffin.jpg) | ![Minotaur in a boater and a jumper, holding a parasol](docs/worn-minotaur.jpg) | ![Chimera in a fez, a ruff, a waistcoat and a red nose](docs/worn-chimera.jpg) |
 | **Griffin**, dressed as Royalty | **Minotaur**, off to the Seaside | **Chimera**, joined the Circus |
 | ![Griffin painted as a night sky with a purple cloud and glowing stars](docs/painted-griffin.jpg) | ![Hydra covered in handprints, a sun and a smile](docs/painted-hydra.jpg) | ![Chimera painted black with a glowing skeleton](docs/painted-chimera.jpg) |
@@ -47,6 +50,7 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 | --- | --- |
 | `parts.js` | The shelf: every part, built from bones, flesh, horn and feathers |
 | `monsters.js` | The starter monsters in the Cabinet, from Dragon to Old Stump |
+| `animals.js`, `wild.js` | Thirty real animals in the Cabinet, from Dog to Butterfly, and the parts shaped for them |
 | `strange.js` | More of the shelf: the parts that were never animals |
 | `skins.js`, `gl.js` | Skins, patterns, elements, and the shader that paints them |
 | `joins.js` | Fourteen ways to attach things |
@@ -68,6 +72,8 @@ A creature is a small JSON tree of parts (`src/genome.js`). `assemble.js` turns 
 Add an entry in `parts.js`, then `npm run shelf` to photograph the shelf again (needs Playwright), then build.
 
 Parts that were never animals go in `strange.js`, with a `kind` (`plant`, `furniture`, `instrument` or `kitchen`). The kind gives them their heading in the Parts panel and their notes, and lets the Household mood pick them. Hard and thin pieces such as strings, tines and petals are drawn as solid shapes on top of the skin, each in a color zone: 1 second color, 3 dark, 4 ivory, 5 metal. All of them can be changed in the Color panel. A leg that doesn't reach its full length when standing says so with `reach`. `node tests/strange.cjs [desktop|phone]` tries them with real clicks.
+
+To add a real animal, add a line to `animals.js`: its name, a note, how it is put together, and its Latin name. `breed` in `genome.js` recognizes one that has not been changed, so its notes and tag say what it really is until somebody operates on it.
 
 ## The views under Shape
 

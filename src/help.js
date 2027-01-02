@@ -6,7 +6,7 @@
 //        "tool/Heading" for a heading in a panel, cat: a group of parts, view: a way of working under Shape, act: a button at the top, style: a kind of drawing.
 // STEPS  the walkthrough. at(s) says what to point at, done(s) whether it has been done. s is the state from coach.js.
 // TIPS   one line the first time a tool is opened.
-export const REV=8;
+export const REV=9;
 
 const tab=(s,t)=>s.tool===t?null:`#rail [data-t=${t}]`;
 export const GUIDE=[
@@ -16,7 +16,7 @@ export const GUIDE=[
   {mouse:['Come closer','Scroll.'],touch:['Come closer','Pinch.']},
   ['Choose a part','Click it. A small plate appears beside it, with quick ways to recolor, resize, turn, pair, copy or remove it.'],
   ['Fit in view','The corners button at the top brings the whole creature back into the frame.'],
-  ['Start again','New, at the top, clears the table. Start from scratch with a blank egg and the shelf open, take a surprise, or pick one of the specimens or monsters. It offers to keep the creature you have first.'],
+  ['Start again','New, at the top, clears the table. Start from scratch with a blank egg and the shelf open, take a surprise, or pick one of the specimens, animals or monsters. It offers to keep the creature you have first.'],
   ['Undo and redo','The arrows at the top go back up to 80 steps, including whole creatures.'],
   ['Throw the switch','Wakes the creature. It walks, looks about and reacts. Click the floor to send it somewhere, or click the creature to give it a poke. Throw it again to go back to work.']],
   show:{at:'#lever',say:'This wakes the creature. Press it again to go back to the table.'},covers:['act:New creature','act:Undo','act:Redo','act:Fit in view']},
@@ -132,8 +132,11 @@ export const GUIDE=[
   'What the lab makes of your creature: its habits, its character and its voice, all worked out from its parts.',['Hear its voice','Heads, size and material all change it.'],['Orders','Clients who want something particular. Each lists what it needs, and ticks things off as you build.']],
   show:{tool:'notes',at:'#fly .ord',say:'Build what an order asks for, then deliver it from here.'},covers:['notes/Character','notes/Reactions','notes/Orders']},
  {id:'cabinet',group:'Keeping and sharing',title:'The Cabinet',tool:'cabinet',since:6,pics:['spec:hydra','spec:dragon','spec:gazer'],text:[
-  'Keep stores the creature on the table in this browser, under its name. Clearing the browser\u2019s data clears the Cabinet, so copy a link for anything you would miss.',['Changed a kept creature?','Save over puts the new version in place of the old one. Keep as new leaves the old one alone and stores this one beside it with a number after its name. You can rename it at the top of the screen first if you like.'],['Specimens','The creatures that come with the lab. Open one and change it as much as you like. The original stays.'],['Monsters','Sixteen beasts from old stories, such as a hydra, a griffin and a dragon. They are made of ordinary parts, so take one apart to see how it was done.'],['Make a video','Opens the Video tool with this creature.']],
+  'Keep stores the creature on the table in this browser, under its name. Clearing the browser\u2019s data clears the Cabinet, so copy a link for anything you would miss.',['Changed a kept creature?','Save over puts the new version in place of the old one. Keep as new leaves the old one alone and stores this one beside it with a number after its name. You can rename it at the top of the screen first if you like.'],['Specimens','The creatures that come with the lab. Open one and change it as much as you like. The original stays.'],['Animals','Thirty real ones, from a mouse to a giraffe, with nothing done to them. They have a page of their own.'],['Monsters','Sixteen beasts from old stories, such as a hydra, a griffin and a dragon. They are made of ordinary parts, so take one apart to see how it was done.'],['Make a video','Opens the Video tool with this creature.']],
   show:{tool:'cabinet',at:'#fly .btn.pri',say:'This keeps the creature that is on the table.'},covers:['cabinet/Specimens','cabinet/Monsters']},
+ {id:'animals',group:'Keeping and sharing',title:'Real animals',tool:'cabinet',since:9,pics:['spec:horse','spec:owl','spec:tiger','spec:butterfly'],text:[
+  'Thirty ordinary animals, whole and unaltered, for when you would rather start from a real one. They are under Animals in the Cabinet, and on the New screen.',['Change one','Swap its head, add a wing, give it another coat. Each is made of ordinary parts, and the original stays as it was.'],['Their parts','Everything they needed is on the shelf: a fox\u2019s head, a cow\u2019s front legs, a tortoise\u2019s shell, an owl\u2019s folded wings.'],['Build one yourself','When the parts add up to a real animal with nothing extra, Notes gives it its proper Latin name.']],
+  show:{tool:'cabinet',at:'#fly [data-spec=dog]',say:'The animals start here. Choose one to put it on the table.'},covers:['cabinet/Animals']},
  {id:'share',group:'Keeping and sharing',title:'Sending one to somebody',tool:'cabinet',since:3,pics:['icon:cabinet'],text:[
   ['Copy link','Makes a web address that holds the whole creature. Whoever opens it gets their own copy to change.'],['Copy code','The same thing without the address. Paste either one into the box and press Open code.'],'Nothing is uploaded. The creature is in the link itself.'],
   show:{tool:'cabinet',at:'#fly .btn.pri >> Copy link',say:'Copies a link you can paste anywhere.'},covers:['cabinet/Pass it on']},

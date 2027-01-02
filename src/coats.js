@@ -1,3 +1,4 @@
+import {WILD_BITS} from './wild.js';
 // Named coats (color and pattern without changing what the skin is made of), builds, and the colors of the hard bits
 export const FAMS={fur:'Fur',feather:'Feathers',scale:'Scales',skin:'Skin',shell:'Shell',horn:'Horn',wing:'Wings',wood:'Wood',leaf:'Leaves',dye:'Dyes'};
 const F={fur:'fur',shag:'fur',feather:'feather',beads:'scale',scute:'scale',fish:'scale',plates:'scale',hide:'skin',wrinkle:'skin',wetskin:'skin',ringed:'skin',leather:'skin',organ:'skin',chitin:'shell',nacre:'shell',bone:'horn',quills:'horn',veined:'wing',dust:'wing',wood:'wood',bark:'wood',leaf:'leaf',moss:'leaf'};
@@ -37,7 +38,7 @@ export const IRIS=['#d9a521','#9fc23a','#4aa0c8','#c8dce4','#c0301c','#8a4ac0','
 const lin=c=>[1,3,5].map(i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)});
 export const hex=a=>'#'+a.map(v=>Math.round(255*Math.min(1,Math.max(0,v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055))).toString(16).padStart(2,'0')).join('');
 // what the second color, the dark hard bits, the ivory and the metal are on parts that were never animals: [gum, claw, tooth, metal]
-const BITS={flytrap:['#a8203a','#5a1420'],sunflower:['#ffc61e','#3a2010'],cactus:['#ee5a8c','#d8c08a','#f6e490'],leg_root:['#6f9a3a'],wing_fern:['#a8d060','#4a3018'],tail_vine:['#6a3ac0','#3a2010','#f6e8f4'],horn_branch:['#f4b8cc','#6a8f3a','#f0d060'],
+const BITS={...WILD_BITS,flytrap:['#a8203a','#5a1420'],sunflower:['#ffc61e','#3a2010'],cactus:['#ee5a8c','#d8c08a','#f6e490'],leg_root:['#6f9a3a'],wing_fern:['#a8d060','#4a3018'],tail_vine:['#6a3ac0','#3a2010','#f6e8f4'],horn_branch:['#f4b8cc','#6a8f3a','#f0d060'],
  armchair:['#c8a060','#3a1c0e',0,'#c89a48'],leg_turned:[0,'#2a1c16',0,'#c89a48'],leg_cabriole:[0,'#3a1a0c','#ead8b0'],lamphead:['#f2ead6','#1a1210',0,'#b8bec4'],tail_tassel:['#d8a848',0,0,'#d0a040'],drawer:['#c03a48','#24100a',0,'#c89a48'],eye_bulb:[0,0,0,'#b89a58'],
  cello:[0,'#120d0b','#e2c08a','#b8b0a0'],wing_harp:['#b02a20','#1a0e08',0,'#d8b048'],ear_gramophone:['#6a1420'],mouth_keys:[0,'#0c0a0a','#f0e8d2','#d0a040'],mouth_trumpet:['#a87a20',0,'#f0e8dc'],teapot:[0,'#241c18',0,'#d0a23c'],arm_whisk:[0,'#3a2015'],cutlery:[0,0,0,'#e4e4de'],ear_cup:['#8a4a1c',0,0,'#d0a23c'],candelabra:[0,'#1a1210','#efe4c8']};
 export function hard(p,cat){const x=bits(p,cat),d=BITS[p.type]||[];['gum','claw','tooth'].forEach((k,i)=>{if(d[i]&&!p[k])x[k]=lin(d[i])});x.metal=lin(p.metal||d[3]||'#b8a878');return x}
